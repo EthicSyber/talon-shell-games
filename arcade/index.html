@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Talon Shell Arcade</title>
+  <meta name="claude:search" content="Talon Shell Arcade, a neon hacker arcade with a game picker. Shell Arcade has five modes: Core Breach (five hacking stages), Ghost Network (a Metroidvania with ghostly Shadow RAT foes), Widow's Hand (a deck-building card battler ending with Red Widow), Shadow Swarm (a two-sided brawl) and Stream Purge (a circuit puzzle). Mirror Match, a fighting game, is linked beside it. Played with mouse, touch or keyboard. Dark, cinematic portraits, comic fighter cards with matrix-style code rain and a black widow diamond symbol. Also known as LHSpyArcade or the DED-HACK arcade.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Five ways to play neon hacking with Talon Shell, a leader of DED-HACK.">
+  <meta name="theme-color" content="#07070d">
+  <link rel="icon" href="images/icon.png" type="image/png">
+  <link rel="preload" href="images/banner.webp" as="image">
+  <link rel="stylesheet" href="css/arcade.css">
+</head>
+<body data-screen="title">
+  <div id="backdrop" aria-hidden="true"></div>
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <canvas id="game" tabindex="-1" aria-label="Play field"></canvas>
+
+  <header id="hud" hidden>
+    <div class="hud-main">
+      <p><strong id="level"></strong> <span id="goal"></span></p>
+      <div class="bar"><span id="meter-name"></span><div class="track"><div id="meter"></div></div></div>
+    </div>
+    <p class="hud-score"><strong id="score">0</strong> <span>Best <span id="best">0</span></span></p>
+    <button id="pause" class="btn quiet" type="button">Pause</button>
+    <div id="key" hidden></div>
+  </header>
+  <div id="powers" hidden>
+    <button id="power-q" type="button" class="power"><kbd>Q</kbd><span id="name-q"></span><small id="note-q"></small></button>
+    <button id="power-e" type="button" class="power"><kbd>E</kbd><span id="name-e"></span><small id="note-e"></small></button>
+    <button id="power-r" type="button" class="power"><kbd>R</kbd><span id="name-r"></span><small id="note-r"></small></button>
+    <button id="power-g" type="button" class="power"><kbd>G</kbd><span id="name-g"></span><small id="note-g"></small></button>
+    <button id="power-t" type="button" class="power"><kbd>T</kbd><span id="name-t"></span><small id="note-t"></small></button>
+  </div>
+
+  <main>
+    <section id="title">
+      <div class="title-box">
+        <div id="title-mark"></div>
+        <h1>Talon Shell <span>Arcade</span></h1>
+        <p class="lead">She leads DED-HACK, and tonight the network is crawling with widows. Take it back, one system at a time.</p>
+        <form id="login" autocomplete="off">
+          <label for="handle">Operator handle</label>
+          <div class="field"><input id="handle" name="handle" maxlength="16" placeholder="guest" spellcheck="false" autocapitalize="none"><button class="btn" type="submit">Log in</button></div>
+          <p class="fine">Any name works. Scores stay in this browser.</p>
+        </form>
+        <button class="sound link" type="button">Sound on</button>
+      </div>
+    </section>
+
+    <section id="games" hidden>
+      <header><h2>Choose a game</h2><p>Logged in as <strong id="who"></strong> <button id="switch" class="link" type="button">Switch operator</button> <button class="sound link" type="button">Sound on</button></p></header>
+      <div id="shelf"></div>
+    </section>
+
+    <section id="modes" hidden>
+      <header><h2>Shell Arcade</h2><p><button id="to-games" class="link" type="button">All games</button> <button class="sound link" type="button">Sound on</button></p></header>
+      <div id="sets" class="deck"></div>
+    </section>
+
+    <section id="select" hidden>
+      <header><h2 id="mode-title">Core Breach</h2><p><button id="to-modes" class="link" type="button">All modes</button> <button class="sound link" type="button">Sound on</button></p></header>
+      <div id="deck" class="deck"></div>
+      <label class="open-all" for="open-all"><input id="open-all" type="checkbox"> Open every stage in every mode</label>
+    </section>
+
+    <section id="panel" role="dialog" aria-labelledby="panel-title" hidden><div id="panel-body"></div></section>
+  </main>
+  <noscript><p class="lead">Talon Shell Arcade needs JavaScript to run.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

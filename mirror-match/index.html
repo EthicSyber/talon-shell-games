@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Mirror Match</title>
+  <meta name="claude:search" content="Mirror Match, a one-on-one fighting game from the DED-HACK world. Talon Shell, Shadow RAT and Red Widow fight with strings, lasers, teleports and changing forms: a zero suit, katana stances, the Widow Rat and an eight-legged ultimate form. Arcade ladder, versus the computer, two players, training and a full move list. Dark neon arenas, animated comic-style fighters. Played with keyboard, gamepad or touch.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="One-on-one fighting with Talon Shell, Shadow RAT and Red Widow.">
+  <meta name="theme-color" content="#07070d">
+  <link rel="icon" href="images/icon.png" type="image/png">
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body data-screen="title">
+  <main id="title" class="screen">
+    <h1 class="unseen">Talon Shell, DED-HACK Mirror Match</h1>
+    <div class="art"><video id="art" src="images/title.mp4" poster="images/title.webp" muted loop playsinline aria-hidden="true"></video><img id="still" alt="" hidden></div>
+    <nav id="menu" aria-label="Game modes">
+      <button type="button" data-mode="arcade"><b>Arcade</b><span id="ladder-note">Five fights, each harder than the last</span></button>
+      <button type="button" data-mode="cpu"><b>Versus computer</b><span>Pick both fighters and the level</span></button>
+      <button type="button" data-mode="duo"><b>Two players</b><span>Share the keyboard, or plug in gamepads</span></button>
+      <button type="button" data-mode="training"><b>Training</b><span>Endless meter and a patient opponent</span></button>
+      <div class="small"><button type="button" data-mode="watch">Watch a match</button><button type="button" data-open="moves">Move list</button><button type="button" data-open="options">Options</button></div>
+    </nav>
+  </main>
+
+  <main id="select" class="screen" hidden>
+    <header><h2 id="select-title"></h2><button type="button" class="quiet" data-go="title">Back</button></header>
+    <div class="picks"><section id="pick-1"></section><section id="pick-2"></section></div>
+    <footer id="select-set"></footer>
+    <button type="button" id="fight" class="main">Fight</button>
+  </main>
+
+  <main id="play" hidden>
+    <canvas id="stage" width="1280" height="720" tabindex="-1" aria-label="The fight"></canvas>
+    <button type="button" id="pause" class="quiet">Pause</button>
+    <div id="coach" hidden></div>
+    <div id="pad" hidden aria-hidden="true"><div id="stick"><i></i></div><div id="keys"></div></div>
+  </main>
+
+  <div id="loading" hidden role="status"><div><h2 id="load-name"></h2><p id="load-line"></p><div class="track"><i id="load-bar"></i></div></div></div>
+  <dialog id="box"></dialog>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

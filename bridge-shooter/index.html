@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge shooter playground</title>
+<meta name="claude:search" content="A playable test of Talon Shell's bridge shooter: a first-person action shooter on a night suspension bridge with six stages of waves, a boss wave mode and free practice. Talon turns in any direction, jumps barricades, sets off red barrels, crawls under girders, hacks terminals and armored helicopters, upgrades her blue binary pistol, and uses kinetic push, shockwave and binary lightning against Shadow RATs, a shielded 3D RAT Nexus, Red Widow and Dark Red Widow.">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="world"></canvas>
+  <canvas id="over"></canvas>
+  <div id="hurt"></div>
+  <div id="hud" hidden>
+    <div id="goal"></div>
+    <div id="boss" hidden><span></span><i><b></b></i></div>
+    <div id="left"><label>Health</label><i class="bar hp"><b></b></i><label>Hack</label><i class="bar hk"><b></b></i></div>
+    <div id="right"><strong id="ammo">15</strong><span id="gun">Pistol</span><span id="nades">3 grenades</span></div>
+    <div id="abil"></div>
+    <div id="msg" aria-live="polite"></div>
+  </div>
+  <div id="touch" hidden>
+    <button data-t="fire">Fire</button><button data-t="walk">Walk</button><button data-t="duck">Duck</button><button data-t="block">Block</button>
+    <button data-t="jump">Jump</button><button data-t="turn">Pivot</button><button data-t="push">Push</button><button data-t="shock">Shock</button><button data-t="bolt">Lightning</button><button data-t="KeyQ">Heavy</button>
+    <button data-t="reload">Reload</button><button data-t="nade">Grenade</button><button data-t="hack">Hack</button>
+  </div>
+  <section id="start">
+    <h1>Bridge shooter playground</h1>
+    <p>Six stages to the RAT Nexus and the Red Widow behind it. Shoot the red barrels when the RATs get close to them.</p>
+    <div class="go"><button id="goWaves" disabled>Play the stages</button><button id="goBoss" class="alt" disabled>Boss waves</button><button id="goFree" class="alt" disabled>Free practice</button></div>
+    <p id="load">Loading art <b>0%</b></p>
+    <div id="pick" aria-label="Start at a stage"></div>
+    <dl class="keys">
+      <div><dt>Mouse</dt><dd>Look around, click to shoot</dd></div>
+      <div><dt>Right button</dt><dd>Hold for a closer aim</dd></div>
+      <div><dt>W A S D</dt><dd>Move, Shift to run</dd></div>
+      <div><dt>V</dt><dd>Pivot: tap to turn around, hold to look behind</dd></div>
+      <div><dt>Space</dt><dd>Jump barricades</dd></div>
+      <div><dt>C and Z</dt><dd>Duck, crawl</dd></div>
+      <div><dt>Q</dt><dd>Hold to charge a heavy shot</dd></div>
+      <div><dt>R</dt><dd>Reload</dd></div>
+      <div><dt>E</dt><dd>Hack, hold at terminals and helicopters</dd></div>
+      <div><dt>3, 4, 5</dt><dd>Push, shockwave, lightning</dd></div>
+      <div><dt>G</dt><dd>Grenade</dd></div>
+      <div><dt>F</dt><dd>Hold to block, let go to shove</dd></div>
+      <div><dt>1 and 2</dt><dd>Pistol or fists</dd></div>
+      <div><dt>P or Esc</dt><dd>Pause, free the mouse</dd></div>
+    </dl>
+  </section>
+  <section id="end" hidden><h2></h2><p></p><div class="go"><button id="again">Try again</button><button id="toMenu" class="alt">Start screen</button></div></section>
+  <button id="panelBtn" aria-expanded="false" aria-controls="panel" hidden>Playground</button>
+  <aside id="panel" hidden>
+    <h2>Send in</h2>
+    <div class="grid" id="spawns">
+      <button data-e="blade">Blade RAT</button><button data-e="gunner">Gunner RAT</button><button data-e="heavy">Heavy RAT</button>
+      <button data-e="heli">Helicopter</button><button data-e="gunship">Armored heli</button><button data-e="widow">Red Widow</button><button data-e="dark">Dark Red Widow</button><button data-e="nexus">RAT Nexus</button>
+    </div>
+    <button id="clear" class="wide">Clear the bridge</button>
+    <h2>Pistol</h2>
+    <div class="seg" id="lvs"><button data-l="1">Blue</button><button data-l="2">Deep blue</button><button data-l="3">Heavy</button></div>
+    <h2>Play a move</h2>
+    <div class="grid" id="moves"></div>
+    <h2>Settings</h2>
+    <label class="ck"><input type="checkbox" id="god">No damage to Talon</label>
+    <label class="ck"><input type="checkbox" id="calm">Enemies hold still</label>
+    <label class="ck"><input type="checkbox" id="inf">Endless ammo and hacks</label>
+    <label class="ck"><input type="checkbox" id="lock" checked>Keep the mouse in the game</label>
+    <label class="ck"><input type="checkbox" id="snd" checked>Sound</label>
+    <label class="rg">Mouse speed <input type="range" id="speed" min="15" max="120" value="50"></label>
+    <button id="modeBtn" class="wide">Start the crossing</button>
+  </aside>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
