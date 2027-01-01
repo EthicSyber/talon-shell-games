@@ -13,10 +13,10 @@ button{font:600 18px/1 BC,sans-serif;color:var(--ink);background:var(--steel);bo
 button:hover{background:#27405a}button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 h1,h2{font-family:BC,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
-#start,#end{position:absolute;inset:0;padding:clamp(20px,5vw,64px);display:flex;flex-direction:column;gap:14px;overflow:auto;background:linear-gradient(90deg,#08111bf2 0,#08111bd9 42%,#08111b00 78%);touch-action:auto}
-#start>*{max-width:470px}#end{align-items:flex-start}
-h1{font-size:clamp(36px,6vw,58px);font-weight:700}#end h2{font-size:48px}
-#start p,#end p{margin:0;max-width:44ch}
+#start,#end,#pause{position:absolute;inset:0;padding:clamp(20px,5vw,64px);display:flex;flex-direction:column;gap:14px;overflow:auto;background:linear-gradient(90deg,#08111bf2 0,#08111bd9 42%,#08111b00 78%);touch-action:auto}
+#start>*{max-width:470px}#end,#pause{align-items:flex-start}
+h1{font-size:clamp(36px,6vw,58px);font-weight:700}#end h2,#pause h2{font-size:48px}
+#start p,#end p,#pause p{margin:0;max-width:44ch}
 .go{display:flex;gap:10px;flex-wrap:wrap}.go button{background:var(--teal);color:#06222a;font-size:21px;min-height:50px;padding:0 22px}.go button:hover{background:#8df3f4}
 .go .alt{background:var(--steel);color:var(--ink)}.go .alt:hover{background:#27405a}
 #load{font-size:14px}
@@ -48,6 +48,10 @@ h1{font-size:clamp(36px,6vw,58px);font-weight:700}#end h2{font-size:48px}
 
 .grid .on{background:var(--teal);color:#06222a}.grid button{font-size:16px;padding:0 8px}.seg button{font-size:15px;padding:0 3px}
 #pw{position:absolute;left:20px;bottom:86px;font-size:19px;font-weight:600;color:#8df3f4;white-space:pre}
-#start>:first-child,#end>:first-child{margin-top:auto}#start>:last-child,#end>:last-child{margin-bottom:auto}
+#start>:first-child,#end>:first-child,#pause>:first-child{margin-top:auto}#start>:last-child,#end>:last-child,#pause>:last-child{margin-bottom:auto}
 #hud.lap #right,#hud.lap #abil,#hud.lap #goal,#hud.lap #boss,#hud.lap #pw{display:none}#hud.lap #left{bottom:64px;left:50%;transform:translateX(-50%)}
 #hud.lap #msg{display:none}#hud.lap #left{bottom:auto;top:52px}#hud.lap #left>:nth-child(n+3){display:none}
+
+.go .btn{font:600 21px/1 BC,sans-serif;display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:3px;text-decoration:none}
+#pause{background:#08111be0;z-index:4}#menuBtn{position:absolute;right:138px;top:14px;z-index:3}
+@media(max-width:640px){#menuBtn{right:16px}#panelBtn{top:64px}#panel{padding-top:120px}}

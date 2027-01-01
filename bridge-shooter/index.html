@@ -29,7 +29,7 @@
   <section id="start">
     <h1>Bridge shooter playground</h1>
     <p>Eight stages over six bridges. Shut down the small nexuses on the way to the big one, and the Red Widow behind it.</p>
-    <div class="go"><button id="goWaves" disabled>Play the stages</button><button id="goBoss" class="alt" disabled>Boss waves</button><button id="goFree" class="alt" disabled>Free practice</button></div>
+    <div class="go"><button id="goWaves" disabled>Play the stages</button><button id="goBoss" class="alt" disabled>Boss waves</button><button id="goFree" class="alt" disabled>Free practice</button><a class="btn alt home" href="../" target="_blank" rel="noopener">All games</a></div>
     <p id="load">Loading art <b>0%</b></p>
     <div id="pick" aria-label="Start at a stage"></div>
     <dl class="keys">
@@ -47,10 +47,12 @@
       <div><dt>G</dt><dd>Grenade</dd></div>
       <div><dt>F</dt><dd>Hold to block, let go to shove</dd></div>
       <div><dt>1 and 2</dt><dd>Pistol or fists</dd></div>
-      <div><dt>P or Esc</dt><dd>Pause, free the mouse</dd></div>
+      <div><dt>P or Esc</dt><dd>Pause and menu: start screen, all games</dd></div>
     </dl>
   </section>
-  <section id="end" hidden><h2></h2><p></p><div class="go"><button id="again">Try again</button><button id="toMenu" class="alt">Start screen</button></div></section>
+  <section id="end" hidden><h2></h2><p></p><div class="go"><button id="again">Try again</button><button id="toMenu" class="alt">Start screen</button><a class="btn alt home" href="../" target="_blank" rel="noopener">All games</a></div></section>
+  <section id="pause" role="dialog" aria-labelledby="pauseT" hidden><h2 id="pauseT">Paused</h2><p></p><div class="go"><button id="goOn">Keep playing</button><button id="redo" class="alt">Restart this stage</button><button id="quit" class="alt">Start screen</button><a class="btn alt home" href="../" target="_blank" rel="noopener">All games</a></div></section>
+  <button id="menuBtn" hidden>Menu</button>
   <button id="panelBtn" aria-expanded="false" aria-controls="panel" hidden>Playground</button>
   <aside id="panel" hidden>
     <h2>Bridge</h2>

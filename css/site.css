@@ -11,19 +11,41 @@ h1, h2, .play, nav { font-family: "Barlow Condensed", "Arial Narrow", sans-serif
 a { color: inherit; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-header .art { width: 100%; height: min(66vh, 56vw); min-height: 300px; object-fit: cover; object-position: 50% 22%; }
-.intro { background: #c8192b; padding: 28px max(5vw, 16px) 20px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px 48px; align-items: center; }
-h1 { font-size: clamp(44px, 6vw, 76px); line-height: 0.9; max-width: 6em; }
+header .art { height: min(66vh, 56vw); min-height: 300px; --at: 50% 22%; }
+.intro { background: #05070b; padding: 12px max(5vw, 16px) 16px; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 32px; align-items: center; }
+h1 { font-size: clamp(44px, 6vw, 76px); line-height: 0.9; max-width: 6em; text-shadow: 0.045em 0 #ff2b4acc, -0.045em 0 #2fe3f0cc; }
+#mark { width: clamp(170px, 20vw, 250px); height: auto; margin: -14px -10px -14px -24px; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle closest-side, #000 86%, transparent); mask-image: radial-gradient(circle closest-side, #000 86%, transparent); }
 .intro p { max-width: 60ch; }
 nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 21px; }
 nav a { min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 5px; }
 
 section { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); background: #111724; }
 section:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); background: #0a0d14; }
-section:nth-child(even) img { order: 2; }
-section img { width: 100%; height: 100%; max-height: 560px; object-fit: cover; object-position: 50% 30%; }
-section div { padding: 36px max(4vw, 20px); display: grid; gap: 14px; align-content: center; justify-items: start; }
+section:nth-child(even) .pic { order: 2; }
+.pic { max-height: 560px; --at: 50% 30%; }
+
+/* Glitch: two copies of the picture, one red and one cyan, shown as thin broken slices for a moment */
+.glitch { position: relative; overflow: hidden; }
+.glitch img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at); }
+.glitch::before, .glitch::after { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(var(--tint), var(--tint)), var(--src) var(--at) / cover; background-blend-mode: screen; animation: slip 7s steps(1) var(--late, 0s) infinite; }
+.glitch::before { --tint: #7a0c20; --x: 14px; }
+.glitch::after { --tint: #07606a; --x: -14px; animation-name: slip2; }
+.pic.glitch:hover::before, .pic.glitch:hover::after { animation-duration: 2.4s; }
+@keyframes slip {
+  0%, 97%, 100% { opacity: 0; }
+  90% { opacity: 1; transform: translateX(calc(var(--x) * 1)); clip-path: polygon(0 0, 0% 18%, 38% 18%, 38% 19.5%, 0% 19.5%, 0% 18%, 0 0, 52% 22%, 100% 22%, 100% 26%, 52% 26%, 52% 22%, 0 0, 20% 47%, 70% 47%, 70% 48%, 20% 48%, 20% 47%, 0 0, 60% 71%, 92% 71%, 92% 73.5%, 60% 73.5%, 60% 71%, 0 0); }
+  92% { opacity: 1; transform: translateX(calc(var(--x) * -1.6)); clip-path: polygon(0 0, 0% 31%, 55% 31%, 55% 36%, 0% 36%, 0% 31%, 0 0, 40% 39%, 100% 39%, 100% 40.2%, 40% 40.2%, 40% 39%, 0 0, 8% 62%, 34% 62%, 34% 64%, 8% 64%, 8% 62%, 0 0, 0% 84%, 80% 84%, 80% 85.2%, 0% 85.2%, 0% 84%, 0 0); }
+  95% { opacity: 1; transform: translateX(calc(var(--x) * 0.8)); clip-path: polygon(0 0, 30% 12%, 100% 12%, 100% 14%, 30% 14%, 30% 12%, 0 0, 0% 53%, 46% 53%, 46% 56%, 0% 56%, 0% 53%, 0 0, 66% 57%, 100% 57%, 100% 58%, 66% 58%, 66% 57%, 0 0, 18% 78%, 60% 78%, 60% 82%, 18% 82%, 18% 78%, 0 0); }
+}
+@keyframes slip2 {
+  0%, 97%, 100% { opacity: 0; }
+  90% { opacity: 1; transform: translateX(calc(var(--x) * 1)); clip-path: polygon(0 0, 10% 26%, 64% 26%, 64% 27.2%, 10% 27.2%, 10% 26%, 0 0, 0% 44%, 30% 44%, 30% 47.5%, 0% 47.5%, 0% 44%, 0 0, 48% 49%, 100% 49%, 100% 50%, 48% 50%, 48% 49%, 0 0, 0% 88%, 58% 88%, 58% 90%, 0% 90%, 0% 88%, 0 0); }
+  92% { opacity: 1; transform: translateX(calc(var(--x) * -1.6)); clip-path: polygon(0 0, 58% 16%, 100% 16%, 100% 18%, 58% 18%, 58% 16%, 0 0, 0% 36%, 72% 36%, 72% 37%, 0% 37%, 0% 36%, 0 0, 30% 66%, 100% 66%, 100% 70%, 30% 70%, 30% 66%, 0 0, 6% 74%, 28% 74%, 28% 75.2%, 6% 75.2%, 6% 74%, 0 0); }
+  95% { opacity: 1; transform: translateX(calc(var(--x) * 0.8)); clip-path: polygon(0 0, 0% 20%, 40% 20%, 40% 24%, 0% 24%, 0% 20%, 0 0, 44% 33%, 88% 33%, 88% 34.2%, 44% 34.2%, 44% 33%, 0 0, 0% 61%, 100% 61%, 100% 62.5%, 0% 62.5%, 0% 61%, 0 0, 62% 82%, 100% 82%, 100% 85%, 62% 85%, 62% 82%, 0 0); }
+}
+section .text { padding: 36px max(4vw, 20px); display: grid; gap: 14px; align-content: center; justify-items: start; }
 h2 { font-size: clamp(36px, 4.4vw, 56px); line-height: 0.95; }
+.pic:hover + .text h2 { text-shadow: 0.045em 0 #ff2b4acc, -0.045em 0 #2fe3f0cc; }
 .how { color: #b4c0d4; }
 .play { margin-top: 8px; min-height: 52px; padding: 0 24px; display: inline-flex; align-items: center; border-radius: 4px; background: #5fe3e6; color: #07161a; font-size: 23px; text-decoration: none; }
 .play:hover { background: #fff; }
@@ -32,10 +54,36 @@ footer { background: #c8192b; padding: 24px max(5vw, 16px); display: flex; gap: 
 footer img { width: 96px; height: 96px; flex: none; }
 footer p { max-width: 68ch; }
 
+/* The terminal hack on the way into a game (js/enter.js) */
+#enter { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #05070b; color: #dbe6f5; overflow: hidden auto; }
+#enter > .shot { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0.14; transition: opacity 0.35s; }
+#enter.open > .shot { opacity: 0.75; }
+.term { position: relative; min-height: 100%; display: grid; align-content: center; gap: 16px; width: min(760px, 100%); margin-inline: auto; padding: 24px 20px; }
+.term p { margin: 0; }
+.term pre { margin: 0; min-height: 9.6em; font: 600 clamp(14px, 2.3vw, 20px)/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; text-shadow: 0 0 12px var(--accent); }
+.term pre::after { content: "\2588"; color: var(--accent); }
+.key { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; min-height: 86px; font: 700 clamp(17px, 3vw, 26px)/40px ui-monospace, Menlo, Consolas, monospace; text-align: center; }
+.key b { height: 40px; background: #141c29; color: #7e8da6; }
+.key b.set { background: var(--accent); color: #05070b; }
+.track { height: 6px; background: #141c29; } .track i { display: block; height: 100%; background: var(--accent); }
+.state { font: 700 clamp(26px, 4.6vw, 42px)/1.05 "Barlow Condensed", "Arial Narrow", sans-serif; }
+#enter.open .term { background: linear-gradient(90deg, transparent, rgba(5, 7, 11, 0.8) 12% 88%, transparent); }
+.go { min-height: 60px; } .go [hidden] { display: none; }
+.skip { min-height: 44px; padding: 0 4px; border: 0; background: none; color: #b4c0d4; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* Talon's symbol comes together as the code is cracked, one slice out of place until the end */
+.sign { position: relative; width: clamp(96px, 19vh, 210px); aspect-ratio: 1; }
+.sign img { position: absolute; inset: 0; width: 100%; clip-path: inset(calc(100% - var(--p, 0) * 1%) 0 0 0); }
+.sign img:nth-child(1) { transform: translateX(9px); filter: drop-shadow(0 0 0 #ff2b4a) hue-rotate(140deg); opacity: 0.55; }
+.sign img:nth-child(2) { transform: translateX(-9px); opacity: 0.45; }
+#enter.open .sign img { transform: none; opacity: 1; filter: none; }
+
+@media (max-width: 900px) { .intro { grid-template-columns: auto minmax(0, 1fr); } .intro > p { grid-column: 1 / -1; } }
 @media (max-width: 640px) {
   .intro, section, section:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
-  section:nth-child(even) img { order: 0; }
-  section img { height: auto; aspect-ratio: 16 / 10; }
-  section div { padding: 24px 20px 36px; }
+  section:nth-child(even) .pic { order: 0; }
+  .pic { aspect-ratio: 16 / 10; }
+  .term { gap: 12px; padding-block: 16px; } .term pre { min-height: 0; }
+  #mark { justify-self: center; margin: -10px 0 -18px; }
+  section .text { padding: 24px 20px 36px; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .glitch::before, .glitch::after { animation: none; } }

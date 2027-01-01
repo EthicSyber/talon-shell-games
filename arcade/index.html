@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Talon Shell Arcade</title>
-  <meta name="claude:search" content="Talon Shell Arcade, a neon hacker arcade with a game picker. Shell Arcade has five modes: Core Breach (five hacking stages), Ghost Network (a Metroidvania with ghostly Shadow RAT foes), Widow's Hand (a deck-building card battler ending with Red Widow), Shadow Swarm (a two-sided brawl) and Stream Purge (a circuit puzzle). Mirror Match, a fighting game, is linked beside it. Played with mouse, touch or keyboard. Dark, cinematic portraits, comic fighter cards with matrix-style code rain and a black widow diamond symbol. Also known as LHSpyArcade or the DED-HACK arcade.">
+  <meta name="claude:search" content="Talon Shell Arcade, a neon hacker arcade with five modes: Core Breach (five hacking stages), Ghost Network (a Metroidvania with ghostly Shadow RAT foes), Widow's Hand (a deck-building card battler ending with Red Widow), Shadow Swarm (a two-sided brawl) and Stream Purge (a circuit puzzle). Played with mouse, touch or keyboard. Dark, cinematic portraits, comic fighter cards with matrix-style code rain and a black widow diamond symbol. Also known as LHSpyArcade or the DED-HACK arcade.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Five ways to play neon hacking with Talon Shell, a leader of DED-HACK.">
   <meta name="theme-color" content="#07070d">
@@ -11,7 +11,7 @@
   <link rel="preload" href="images/banner.webp" as="image">
   <link rel="stylesheet" href="css/arcade.css">
 </head>
-<body data-screen="title">
+<body data-screen="modes">
   <div id="backdrop" aria-hidden="true"></div>
   <canvas id="rain" aria-hidden="true"></canvas>
   <canvas id="game" tabindex="-1" aria-label="Play field"></canvas>
@@ -34,27 +34,8 @@
   </div>
 
   <main>
-    <section id="title">
-      <div class="title-box">
-        <div id="title-mark"></div>
-        <h1>Talon Shell <span>Arcade</span></h1>
-        <p class="lead">She leads DED-HACK, and tonight the network is crawling with widows. Take it back, one system at a time.</p>
-        <form id="login" autocomplete="off">
-          <label for="handle">Operator handle</label>
-          <div class="field"><input id="handle" name="handle" maxlength="16" placeholder="guest" spellcheck="false" autocapitalize="none"><button class="btn" type="submit">Log in</button></div>
-          <p class="fine">Any name works. Scores stay in this browser.</p>
-        </form>
-        <button class="sound link" type="button">Sound on</button>
-      </div>
-    </section>
-
-    <section id="games" hidden>
-      <header><h2>Choose a game</h2><p>Logged in as <strong id="who"></strong> <button id="switch" class="link" type="button">Switch operator</button> <button class="sound link" type="button">Sound on</button></p></header>
-      <div id="shelf"></div>
-    </section>
-
-    <section id="modes" hidden>
-      <header><h2>Shell Arcade</h2><p><button id="to-games" class="link" type="button">All games</button> <button class="sound link" type="button">Sound on</button></p></header>
+    <section id="modes">
+      <header><div id="title-mark"></div><h1>Talon Shell <span>Arcade</span></h1><p><a id="to-games" class="link" href="../">All games</a> <button class="sound link" type="button">Sound on</button></p></header>
       <div id="sets" class="deck"></div>
     </section>
 

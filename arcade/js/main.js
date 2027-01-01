@@ -3,17 +3,16 @@ import { field, Input, Effects, Rain, clamp, reduced } from './engine.js';
 import { MODES, STAGES } from './stages/index.js';
 import { ATLAS } from './atlas.js';
 import { figure, loop, need } from './sprites.js';
-import { GAMES } from './games.js';
 import * as sound from './audio.js';
 import * as save from './save.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game'), c = canvas.getContext('2d'), rain = new Rain($('rain')), ptr = new Input(canvas), fx = new Effects();
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
-let op = null, handle = 'guest', screen = 'title', mode = null, stage = null, def = null, run = null, shopDone = null;
+let op = null, screen = 'modes', mode = null, stage = null, def = null, run = null, shopDone = null;
 
 /* ---------- Screens ---------- */
-const layers = ['title', 'games', 'modes', 'select', 'panel'];
+const layers = ['modes', 'select', 'panel'];
 function show(name) {
   screen = name; for (const l of layers) $(l).hidden = l !== name;
   $('hud').hidden = $('powers').hidden = name !== 'play'; document.body.dataset.screen = name;
@@ -40,19 +39,6 @@ function panel({ kicker, title, text, body = [], actions, won }) {
 const list = items => { const ul = el('ul', 'how'); ul.append(...items.map(t => el('li', '', t))); return ul; };
 function sheet(rows) { const dl = el('dl', 'sheet'); for (const [k, v] of rows) { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); } return dl; }
 
-/** The front of the arcade: one poster per game. */
-function lobby() {
-  stage = run = def = null; ptr.clear(); fx.clear(); theme(null); sound.playSong('menu'); $('who').textContent = handle;
-  $('shelf').replaceChildren(...GAMES.map(game => {
-    const n = el(game.href ? 'a' : 'button', 'game'), img = el('img'); n.id = `game-${game.id}`; n.style.setProperty('--accent', game.accent);
-    img.src = game.image; img.alt = ''; img.draggable = false; img.style.objectPosition = game.focus || 'center';
-    n.append(img, el('span', 'name', game.name), el('span', 'about', game.text));
-    if (game.href) { n.href = game.href; if (/^https?:/.test(game.href)) { n.target = '_blank'; n.rel = 'noopener'; } n.append(el('span', 'go', 'Play in a new tab')); if (!n.target) n.lastChild.textContent = 'Play'; }
-    else { n.type = 'button'; n.append(el('span', 'go', 'Play')); n.addEventListener('click', () => { sound.play('good'); modes(true); }); }
-    return n;
-  }));
-  show('games');
-}
 function isOpen(i) { const s = STAGES[i]; return s.place === 0 || op.openAll || op.cleared.includes(s.id) || op.cleared.includes(STAGES[i - 1].id); }
 /** A card in Mirror Match's style: a figure or scene under light, the name across the foot. */
 function card({ id, kind, name, state, accent, open = true, art, focus, figure: figures }, go) {
@@ -68,6 +54,7 @@ function pose(now) {
     for (const [name, frame, at = 0.47, big = 1] of n.figures) { const run = name.endsWith('_run'); figure(k, name, frame === undefined || run ? (still ? 2 : loop(name, now / 1000, run ? 13 : 9)) : frame, wide ? w * (0.5 + at * 0.6) : w * at, y, size * big); }
   }
 }
+/** The front of the arcade: one card per mode. */
 function modes(fresh) {
   mode = stage = run = def = null; ptr.clear(); fx.clear(); theme(null); sound.playSong('menu');
   $('sets').replaceChildren(...MODES.map(m => { const n = m.stages.filter(s => op.cleared.includes(s.id)).length; return card({ id: `mode-${m.id}`, kind: m.kind, name: m.name, state: n ? `${n} of ${m.stages.length} stages cleared` : m.text, accent: m.accent, art: m.art, focus: m.focus, figure: m.figure }, () => { mode = m; select(true); }); }));
@@ -164,7 +151,7 @@ function result() {
 }
 function ending(m, rows) {
   sound.playSong('menu');
-  panel({ kicker: `Operator ${handle}`, won: true, title: m.id === 'breach' ? 'System compromised' : `${m.name} complete`, text: m.end, body: [sheet([...rows.filter(r => !r[0].endsWith(' reached')), [`Best ${m.name} total`, m.stages.reduce((n, s) => n + (op.best[s.id] || 0), 0).toLocaleString()]])],
+  panel({ kicker: 'Every stage cleared', won: true, title: m.id === 'breach' ? 'System compromised' : `${m.name} complete`, text: m.end, body: [sheet([...rows.filter(r => !r[0].endsWith(' reached')), [`Best ${m.name} total`, m.stages.reduce((n, s) => n + (op.best[s.id] || 0), 0).toLocaleString()]])],
     actions: [['All modes', () => modes(true)], ['All stages', () => select(true)], ['Play it again', () => brief(STAGES.indexOf(m.stages.at(-1)))]] });
 }
 function pause() {
@@ -218,7 +205,7 @@ addEventListener('keydown', e => {
     if (TAKEN.has(e.code)) e.preventDefault(); if (e.repeat) return;
     if (e.code === 'Escape' || e.code === 'KeyP') pause(); else if (e.code === 'KeyQ') power('q'); else if (e.code === 'KeyE') power('e'); else if (e.code === 'KeyR') power('r'); else if (e.code === 'KeyG') power('g'); else if (e.code === 'KeyT') power('t'); else ptr.key(e.code, true);
   } else if (e.code === 'Escape' && !e.repeat && screen === 'panel') { if (shopDone) return; if (stage && !run.over) resume(); else select(true); }
-  else if (screen === 'select' && e.code === 'Escape') modes(true); else if (screen === 'modes' && e.code === 'Escape') lobby();
+  else if (screen === 'select' && e.code === 'Escape') modes(true);
   else if ((screen === 'select' || screen === 'modes') && /^Digit[1-9]$/.test(e.code)) $(screen === 'select' ? 'deck' : 'sets').children[e.code[5] - 1]?.click();
 });
 addEventListener('keyup', e => ptr.key(e.code, false));
@@ -231,13 +218,13 @@ for (const k of SLOTS) $(`power-${k}`).addEventListener('pointerdown', e => { e.
 $('pause').addEventListener('click', pause);
 function mute(m) { sound.setMuted(m); for (const b of document.querySelectorAll('.sound')) { b.textContent = m ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(!m)); } }
 for (const b of document.querySelectorAll('.sound')) b.addEventListener('click', () => { save.setMuted(!save.muted()); mute(save.muted()); });
-$('login').addEventListener('submit', e => { e.preventDefault(); handle = save.cleanHandle($('handle').value); op = save.operator(handle); sound.wake(); sound.play('level'); lobby(); });
-$('to-games').addEventListener('click', lobby); $('to-modes').addEventListener('click', () => modes(true));
-$('switch').addEventListener('click', () => { show('title'); $('handle').select(); });
+$('to-modes').addEventListener('click', () => modes(true));
 $('open-all').addEventListener('change', e => { op.openAll = e.target.checked; save.commit(); select(); $('open-all').focus({ preventScroll: true }); });
 
 if (reduced) document.body.classList.add('still');
-$('handle').value = save.last(); mute(save.muted()); field.fit(canvas); theme(null); show('title'); $('title-mark').append(mark());
+// The games' front page is one folder up on the site. On claude.ai every page has an address of its own.
+if (/claude|anthropic/.test(location.hostname)) Object.assign($('to-games'), { href: '../', target: '_blank', rel: 'noopener' });
+op = save.operator(save.last() || 'guest'); mute(save.muted()); field.fit(canvas); $('title-mark').append(mark()); modes();
 // A handle for the play-test script in tests/.
 window.arcade = { manual: false, step, hud, field, ptr, power, begin, stages: STAGES, get run() { return run; }, get stage() { return stage; }, get screen() { return screen; } };
 requestAnimationFrame(frame);
