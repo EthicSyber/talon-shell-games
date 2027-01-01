@@ -3,17 +3,28 @@
 <head>
   <meta charset="utf-8">
   <title>Talon Shell Games</title>
-  <meta name="claude:search" content="Talon Shell Games, the front page for a set of hacker action games set in the DED-HACK story. It opens on a cinematic picture of Talon Shell on a broken bridge, then offers three games to play: Mirror Match (a fighting game), Talon Shell Arcade (five modes including a Metroidvania and a card battler) and Bridge Shooter (a first-person shooter in progress). Opening a game plays a short terminal hack that can be skipped. Dark comic art with red and cyan glitch effects and a flickering black widow diamond symbol. Also a game hub, launcher or portal.">
+  <meta name="claude:search" content="Talon Shell Games, the front page for a set of hacker action games set in the DED-HACK story. It opens on a cinematic picture of Talon Shell on a broken bridge, then offers three games to play: Mirror Match (a fighting game), Talon Shell Arcade (five modes including a Metroidvania and a card battler) and Bridge Shooter (a first-person shooter in progress). Opening a game plays a short terminal hack that can be skipped. Dark comic art with red and cyan glitch effects and a flickering black widow diamond symbol. A Theme button switches between six looks. Also a game hub, launcher or portal.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0a0d14">
   <link rel="icon" href="images/icon.png" type="image/png">
   <link rel="stylesheet" href="css/site.css">
   <link rel="stylesheet" href="css/haunt.css">
+  <link rel="stylesheet" href="css/themes.css">
+  <script src="js/theme.js"></script>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><!-- picture colours for two of the themes -->
+    <filter id="in-magenta" color-interpolation-filters="sRGB"><feColorMatrix values="0.95 0.05 0.28 0 0  0.02 0.62 0.02 0 0  0.5 0.12 0.9 0 0.02  0 0 0 1 0"/></filter>
+    <filter id="in-crimson" color-interpolation-filters="sRGB"><feColorMatrix values="0.85 0.3 0.18 0 0  0.04 0.38 0.06 0 0  0.06 0.3 0.14 0 0  0 0 0 1 0"/></filter>
+  </svg>
   <header>
     <div class="art glitch"><img src="images/hero.webp" alt="Talon Shell stands on a broken bridge in the rain as Shadow RATs close in under two red-lit helicopters." width="1376" height="768"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="look">
+      <button id="look-open" class="haunt" type="button" aria-expanded="false" aria-controls="look-list">Theme</button>
+      <div id="look-list" role="group" aria-label="Choose a theme" hidden></div>
+    </div>
     <div class="intro">
       <video id="mark" src="images/symbol.mp4" poster="images/symbol.webp" width="512" height="512" autoplay muted loop playsinline aria-label="Talon Shell's symbol, a black widow in a diamond, flickering"></video>
       <h1>Talon Shell Games</h1>
@@ -57,6 +68,7 @@
     <p><strong>© 2026–2027 CipherCoffee. All rights reserved.</strong><br>The story, characters, art and games belong to CipherCoffee. No permission is given to copy, change, share, sell or build on any of it, or to use it to train AI.</p>
   </footer>
   <script type="module" src="js/glitch.js"></script>
+  <script type="module" src="js/looks.js"></script>
   <script type="module" src="js/enter.js"></script>
 </body>
 </html>

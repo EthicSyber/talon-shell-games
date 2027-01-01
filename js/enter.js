@@ -37,7 +37,7 @@ function play(id, link) {
   const live = () => turn === run && box.open;
   const prog = p => { $('i').style.width = p + '%'; $('.sign').style.setProperty('--p', p); };
   let over = false;
-  box.style.setProperty('--accent', g.accent);
+  box.style.setProperty('--accent', document.documentElement.dataset.look ? 'var(--go)' : g.accent);   // a theme other than the main one brings its own colour
   box.className = ''; log.textContent = ''; key.textContent = ''; prog(0);
   $('.state').textContent = 'Breaking in'; $('.shot').src = link.closest('section').querySelector('img').src;
   box.setAttribute('aria-label', 'Opening ' + link.closest('section').querySelector('h2').textContent);

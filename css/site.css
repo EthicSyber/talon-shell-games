@@ -1,10 +1,11 @@
-/* Talon Shell Games front page. One dark palette, taken from the bridge art. */
+/* Talon Shell Games front page. The colours are the main theme's; css/themes.css swaps them for the others. */
+:root { --bg: #0a0d14; --panel: #111724; --band: #05070b; --ink: #f1f5fb; --soft: #b4c0d4; --go: #5fe3e6; --go-ink: #07161a; --foot: #c8192b; --foot-ink: #fff; --split-a: #ff2b4acc; --split-b: #2fe3f0cc; --tint-a: #7a0c20; --tint-b: #07606a; --grade: none; --mark: none; }
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("../fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
 @font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url("../fonts/barlow-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: Barlow; font-weight: 600; font-display: swap; src: url("../fonts/barlow-latin-600-normal.woff2") format("woff2"); }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
-body { color-scheme: dark; margin: 0; background: #0a0d14; color: #f1f5fb; font: 17px/1.55 Barlow, system-ui, sans-serif; overflow-x: clip; }
+body { color-scheme: dark; margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 Barlow, system-ui, sans-serif; overflow-x: clip; }
 img { display: block; max-width: 100%; }
 h1, h2, p { margin: 0; text-wrap: pretty; }
 h1, h2, .play, nav { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; }
@@ -12,24 +13,24 @@ a { color: inherit; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 header .art { height: min(66vh, 56vw); min-height: 300px; --at: 50% 22%; }
-.intro { background: #05070b; padding: 12px max(5vw, 16px) 16px; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 32px; align-items: center; }
-h1 { font-size: clamp(44px, 6vw, 76px); line-height: 0.9; max-width: 6em; text-shadow: 0.045em 0 #ff2b4acc, -0.045em 0 #2fe3f0cc; }
-#mark { width: clamp(170px, 20vw, 250px); height: auto; margin: -14px -10px -14px -24px; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle closest-side, #000 86%, transparent); mask-image: radial-gradient(circle closest-side, #000 86%, transparent); }
+.intro { background: var(--band); padding: 12px max(5vw, 16px) 16px; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px 32px; align-items: center; }
+h1 { font-size: clamp(44px, 6vw, 76px); line-height: 0.9; max-width: 6em; text-shadow: 0.045em 0 var(--split-a), -0.045em 0 var(--split-b); }
+#mark { filter: var(--mark); width: clamp(170px, 20vw, 250px); height: auto; margin: -14px -10px -14px -24px; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle closest-side, #000 86%, transparent); mask-image: radial-gradient(circle closest-side, #000 86%, transparent); }
 .intro p { max-width: 60ch; }
 nav { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 28px; font-size: 21px; }
 nav a { min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 5px; }
 
-section { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); background: #111724; }
-section:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); background: #0a0d14; }
+section { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); background: var(--panel); }
+section:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); background: var(--bg); }
 section:nth-child(even) .pic { order: 2; }
 .pic { max-height: 560px; --at: 50% 30%; }
 
 /* Glitch: two copies of the picture, one red and one cyan, shown as thin broken slices for a moment */
 .glitch { position: relative; overflow: hidden; }
-.glitch img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at); }
+.glitch img { width: 100%; height: 100%; object-fit: cover; object-position: var(--at); filter: var(--grade); }
 .glitch::before, .glitch::after { content: ""; position: absolute; inset: 0; opacity: 0; background: linear-gradient(var(--tint), var(--tint)), var(--src) var(--at) / cover; background-blend-mode: screen; animation: slip 7s steps(1) var(--late, 0s) infinite; }
-.glitch::before { --tint: #7a0c20; --x: 14px; }
-.glitch::after { --tint: #07606a; --x: -14px; animation-name: slip2; }
+.glitch::before { --tint: var(--tint-a); --x: 14px; }
+.glitch::after { --tint: var(--tint-b); --x: -14px; animation-name: slip2; }
 .pic.glitch:hover::before, .pic.glitch:hover::after { animation-duration: 2.4s; }
 @keyframes slip {
   0%, 97%, 100% { opacity: 0; }
@@ -45,17 +46,17 @@ section:nth-child(even) .pic { order: 2; }
 }
 section .text { padding: 36px max(4vw, 20px); display: grid; gap: 14px; align-content: center; justify-items: start; }
 h2 { font-size: clamp(36px, 4.4vw, 56px); line-height: 0.95; }
-.pic:hover + .text h2 { text-shadow: 0.045em 0 #ff2b4acc, -0.045em 0 #2fe3f0cc; }
-.how { color: #b4c0d4; }
-.play { margin-top: 8px; min-height: 52px; padding: 0 24px; display: inline-flex; align-items: center; border-radius: 4px; background: #5fe3e6; color: #07161a; font-size: 23px; text-decoration: none; }
+.pic:hover + .text h2 { text-shadow: 0.045em 0 var(--split-a), -0.045em 0 var(--split-b); }
+.how { color: var(--soft); }
+.play { margin-top: 8px; min-height: 52px; padding: 0 24px; display: inline-flex; align-items: center; border-radius: 4px; background: var(--go); color: var(--go-ink); font-size: 23px; text-decoration: none; }
 
-footer { background: #c8192b; padding: 24px max(5vw, 16px); display: flex; gap: 20px; align-items: center; }
+footer { background: var(--foot); color: var(--foot-ink); padding: 24px max(5vw, 16px); display: flex; gap: 20px; align-items: center; }
 footer img { width: 96px; height: 96px; flex: none; }
 footer p { max-width: 68ch; }
 
 /* The terminal hack on the way into a game (js/enter.js) */
-#enter { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #05070b; color: #dbe6f5; overflow: hidden auto; }
-#enter > .shot { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0.14; transition: opacity 0.35s; }
+#enter { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--band); color: var(--ink); overflow: hidden auto; }
+#enter > .shot { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0.14; filter: var(--grade); transition: opacity 0.35s; }
 #enter.open > .shot { opacity: 0.75; }
 .term { position: relative; min-height: 100%; display: grid; align-content: center; gap: 16px; width: min(760px, 100%); margin-inline: auto; padding: 24px 20px; }
 .term p { margin: 0; }
