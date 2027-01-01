@@ -12,6 +12,7 @@ export const S={
   hit(){tone(1300,700,.05,.15,'triangle')},clang(){tone(1900,1200,.16,.16,'triangle');noise(5000,.07,.2)},down(){tone(300,40,.4,.2,'sawtooth')},
   hack(){[520,780,1040,1560].forEach((f,i)=>tone(f,f*1.02,.1,.12,'square',.25+i*.09))},boom(){noise(900,.9,1);tone(120,28,.7,.6,'sine')},
   tick(p){tone(500+900*p,540+900*p,.05,.08)},charge(){tone(120,900,.6,.14,'sawtooth')},push(){noise(600,.45,.9);tone(200,50,.4,.4,'sine')},zap(){for(let i=0;i<5;i++){noise(6000,.05,.4,i*.06,'highpass');tone(rnd(900,2400),200,.05,.14,'sawtooth',i*.06)}},land(){noise(400,.12,.5)},
+  lift(){tone(140,420,.5,.2,'sine');tone(210,640,.5,.1,'triangle',.05)},toss(){noise(900,.35,.8);tone(420,70,.3,.35,'sine')},glass(){[1480,1180,880,1760].forEach((f,i)=>tone(f,f*.5,.22,.09,'sine',i*.05));noise(4000,.3,.18,0,'highpass')},skitter(){for(let i=0;i<5;i++)noise(4200,.03,.22,i*.05,'bandpass')},pick(){[660,880,1320].forEach((f,i)=>tone(f,f*1.01,.12,.13,'triangle',i*.06))},gun(){tone(420,120,.07,.2,'sawtooth');noise(2200,.06,.3)},ok(){tone(880,1320,.12,.16)},bad(){tone(200,120,.2,.2)},
   smoke(){noise(500,.9,.45)},warp(){tone(90,1400,.35,.12,'sawtooth');noise(5000,.2,.25,.25,'highpass')},
   hurt(){noise(700,.2,.6);tone(180,70,.2,.3)},swing(){noise(1800,.18,.3,0,'bandpass')},warn(){tone(660,660,.07,.1);tone(660,660,.07,.1,'square',.12)},foe(){tone(260,120,.2,.16,'sawtooth')},punch(){noise(1200,.1,.5)},clear(){[392,523,659,784].forEach((f,i)=>tone(f,f,.22,.13,'triangle',i*.1))}
 };

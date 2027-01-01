@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bridge shooter playground</title>
-<meta name="claude:search" content="A playable test of Talon Shell's bridge shooter: a first-person action shooter on a night suspension bridge with six stages of waves, a boss wave mode and free practice. Talon turns in any direction, jumps barricades, sets off red barrels, crawls under girders, hacks terminals and armored helicopters, upgrades her blue binary pistol, and uses kinetic push, shockwave and binary lightning against Shadow RATs, a shielded 3D RAT Nexus, Red Widow and Dark Red Widow.">
+<meta name="claude:search" content="A playable test of Talon Shell's bridge shooter: a first-person action shooter over eight stages on different bridges (suspension bridge, burning arch, open skyway, webbed stone viaduct, snowy railway and the nexus gate), a boss wave mode and free practice. Talon shuts down small RAT Nexuses, upgrades her binary pistol five times, picks up power-ups, lifts and throws enemies with kinetic levitation, takes over helicopters from a field laptop, and uses push, shockwave and binary lightning against Shadow RATs that turn into wraiths and red binary ghosts, red binary widows, the big RAT Nexus, Red Widow and Dark Red Widow.">
 <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
@@ -18,16 +18,17 @@
     <div id="left"><label>Health</label><i class="bar hp"><b></b></i><label>Hack</label><i class="bar hk"><b></b></i></div>
     <div id="right"><strong id="ammo">15</strong><span id="gun">Pistol</span><span id="nades">3 grenades</span></div>
     <div id="abil"></div>
+    <div id="pw"></div>
     <div id="msg" aria-live="polite"></div>
   </div>
   <div id="touch" hidden>
     <button data-t="fire">Fire</button><button data-t="walk">Walk</button><button data-t="duck">Duck</button><button data-t="block">Block</button>
-    <button data-t="jump">Jump</button><button data-t="turn">Pivot</button><button data-t="push">Push</button><button data-t="shock">Shock</button><button data-t="bolt">Lightning</button><button data-t="KeyQ">Heavy</button>
+    <button data-t="jump">Jump</button><button data-t="turn">Pivot</button><button data-t="push">Push</button><button data-t="shock">Shock</button><button data-t="bolt">Lightning</button><button data-t="lift">Lift</button><button data-t="KeyQ">Heavy</button>
     <button data-t="reload">Reload</button><button data-t="nade">Grenade</button><button data-t="hack">Hack</button>
   </div>
   <section id="start">
     <h1>Bridge shooter playground</h1>
-    <p>Six stages to the RAT Nexus and the Red Widow behind it. Shoot the red barrels when the RATs get close to them.</p>
+    <p>Eight stages over six bridges. Shut down the small nexuses on the way to the big one, and the Red Widow behind it.</p>
     <div class="go"><button id="goWaves" disabled>Play the stages</button><button id="goBoss" class="alt" disabled>Boss waves</button><button id="goFree" class="alt" disabled>Free practice</button></div>
     <p id="load">Loading art <b>0%</b></p>
     <div id="pick" aria-label="Start at a stage"></div>
@@ -40,8 +41,9 @@
       <div><dt>C and Z</dt><dd>Duck, crawl</dd></div>
       <div><dt>Q</dt><dd>Hold to charge a heavy shot</dd></div>
       <div><dt>R</dt><dd>Reload</dd></div>
-      <div><dt>E</dt><dd>Hack, hold at terminals and helicopters</dd></div>
+      <div><dt>E</dt><dd>Hack, hold at nexuses, laptops, helicopters</dd></div>
       <div><dt>3, 4, 5</dt><dd>Push, shockwave, lightning</dd></div>
+      <div><dt>T</dt><dd>Hold to lift, let go to throw</dd></div>
       <div><dt>G</dt><dd>Grenade</dd></div>
       <div><dt>F</dt><dd>Hold to block, let go to shove</dd></div>
       <div><dt>1 and 2</dt><dd>Pistol or fists</dd></div>
@@ -51,14 +53,20 @@
   <section id="end" hidden><h2></h2><p></p><div class="go"><button id="again">Try again</button><button id="toMenu" class="alt">Start screen</button></div></section>
   <button id="panelBtn" aria-expanded="false" aria-controls="panel" hidden>Playground</button>
   <aside id="panel" hidden>
+    <h2>Bridge</h2>
+    <div class="grid" id="ranges"></div>
+    <h2>RAT look</h2>
+    <div class="grid" id="tiers"></div>
     <h2>Send in</h2>
     <div class="grid" id="spawns">
-      <button data-e="blade">Blade RAT</button><button data-e="gunner">Gunner RAT</button><button data-e="heavy">Heavy RAT</button>
+      <button data-e="blade">Blade RAT</button><button data-e="gunner">Gunner RAT</button><button data-e="heavy">Heavy RAT</button><button data-e="spider">Red binary widow</button><button data-e="brood">Brood mother</button><button data-e="node">Small nexus</button>
       <button data-e="heli">Helicopter</button><button data-e="gunship">Armored heli</button><button data-e="widow">Red Widow</button><button data-e="dark">Dark Red Widow</button><button data-e="nexus">RAT Nexus</button>
     </div>
     <button id="clear" class="wide">Clear the bridge</button>
     <h2>Pistol</h2>
-    <div class="seg" id="lvs"><button data-l="1">Blue</button><button data-l="2">Deep blue</button><button data-l="3">Heavy</button></div>
+    <div class="seg" id="lvs"><button data-l="1">Blue</button><button data-l="2">Deep blue</button><button data-l="3">Heavy</button><button data-l="4">Split</button><button data-l="5">Chain</button></div>
+    <h2>Power-ups</h2>
+    <div class="grid" id="gifts"></div>
     <h2>Play a move</h2>
     <div class="grid" id="moves"></div>
     <h2>Settings</h2>

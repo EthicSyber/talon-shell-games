@@ -3,7 +3,7 @@
 import * as T from './three.module.min.js';
 const N=256,rnd=(a,b)=>a+Math.random()*(b-a);
 // one tiling texture: red = round puffs for smoke, green = wispy noise for flames
-const tex=(()=>{const d=new Uint8Array(N*N*4);
+export const tex=(()=>{const d=new Uint8Array(N*N*4);
   const cells=n=>{const p=[];for(let i=0;i<n*n;i++)p.push(Math.random(),Math.random(),rnd(.75,1.15));return(x,y)=>{x*=n;y*=n;const X=Math.floor(x),Y=Math.floor(y);let m=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=(((Y+j)%n+n)%n*n+((X+i)%n+n)%n)*3,a=X+i+p[q]-x,b=Y+j+p[q+1]-y,r=p[q+2],v=1-(a*a+b*b)/(r*r);if(v>m)m=v}return Math.sqrt(m)}};
   const val=n=>{const p=[...Array(n*n)].map(Math.random);return(x,y)=>{x*=n;y*=n;const X=Math.floor(x),Y=Math.floor(y);let a=x-X,b=y-Y;a=a*a*(3-2*a);b=b*b*(3-2*b);const g=(i,j)=>p[(Y+j)%n*n+(X+i)%n];return(g(0,0)*(1-a)+g(1,0)*a)*(1-b)+(g(0,1)*(1-a)+g(1,1)*a)*b}};
   const c=[cells(4),cells(9),cells(19)],v=[val(5),val(11),val(23),val(47)];
@@ -35,21 +35,24 @@ void main(){vec2 p=vec2(v.x*2.-1.,v.y);float s=seed;
  vec3 fc=flame(ht);c=mix(c,fc,fl);al=max(al,fl*(.72+.28*smoothstep(.1,.5,ht)));
  put(c,al*smoothstep(1.,.86,abs(p.x)));}`;
 // burst: a fireball that swells, breaks up and turns into smoke. k runs 0..1 over its life.
-const burst=head+`uniform float k,smoky,cold;
+const burst=head+`uniform float k,smoky,cold,red;
 void main(){vec2 p=v*2.-1.;float r=length(p);vec2 q=p*.34+seed-vec2(0.,k*.16);float h=puff(q)*.66+puff(q*2.1+k*.1)*.34,up=puff(q+vec2(.006,.03))*.66+puff((q+vec2(.006,.03))*2.1+k*.1)*.34;
  float size=mix(.34,.86,1.-pow(1.-k,3.));float d=1.-r/size+(h-.55)*1.25-k*k*.55;float a=smoothstep(.04,.2,d)*(1.-smoothstep(.6,1.,k));
  float heat=clamp((1.-k*mix(2.3,4.6,smoky))*1.25+d*.55-.1+(h-.5)*.6,0.,1.2)*(1.-cold);float under=clamp((up-h)*3.4+.45,0.,1.);
- vec3 c=mix(vec3(.03,.035,.045),vec3(.13,.15,.18),h*(1.-under));c+=hot*vec3(1.,.34,.09)*under*max(0.,1.-k*1.7)*mix(.8,.42,cold);if(cold>.5)c*=.8;
+ vec3 c=mix(vec3(.03,.035,.045),vec3(.13,.15,.18),h*(1.-under));c+=hot*vec3(1.,.34,.09)*under*max(0.,1.-k*1.7)*mix(.8,.42,cold);if(cold>.5)c*=.8;c=mix(c,hot*vec3(.75,.35,.3)*(.06+h*h*.6)*(1.-k*.6),red);
  vec3 f=flame(heat)*mix(1.,.62+.5*h,.85);f=mix(f,hot*(.12+heat*.85)+vec3(pow(heat,4.)*.3),step(min(hot.r,hot.g),.5));c=mix(c,f,smoothstep(.16,.42,heat));put(c,a*smoothstep(1.,.9,r));}`;
 const ORANGE=new T.Color(1,1,1),quad=new T.PlaneGeometry(1,1),clock={value:0};
 const make=(frag,u)=>new T.ShaderMaterial({vertexShader:vert,fragmentShader:frag,transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{tx:{value:tex},t:clock,seed:{value:Math.random()*5},far:{value:0},hot:{value:ORANGE},...u}});
 const columns=[];let bursts=[],S=null,emb=null;
 export function init(scene){S=scene}
-export function column3(x,z,s,o={}){const m=new T.Mesh(quad,make(column,{fire:{value:o.fire??.3},lean:{value:o.lean??.34},far:{value:o.far??0}}));const H=(o.h??8.5)*s,W=(o.w??5.4)*s;m.scale.set(W,H,1);m.position.set(x,(o.y??0)+H/2,z);m.renderOrder=o.far?-5:0;S.add(m);columns.push(m);return m}
-export function embers(src){const n=src.length*26,a=new Float32Array(n*3),c=new Float32Array(n*3),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('color',new T.BufferAttribute(c,3));
+// everything that burns on one bridge lives in that bridge's own group, so it goes away with it
+export function wipe(){columns.length=0;emb=null}
+export const busy=()=>bursts.length;
+export function column3(x,z,s,o={}){const m=new T.Mesh(quad,make(column,{fire:{value:o.fire??.3},lean:{value:o.lean??.34},far:{value:o.far??0}}));const H=(o.h??8.5)*s,W=(o.w??5.4)*s;m.scale.set(W,H,1);m.position.set(x,(o.y??0)+H/2,z);m.renderOrder=o.far?-5:0;(o.to||S).add(m);columns.push(m);return m}
+export function embers(src,to=S){if(!src.length)return;const n=src.length*26,a=new Float32Array(n*3),c=new Float32Array(n*3),g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('color',new T.BufferAttribute(c,3));
   const dot=document.createElement('canvas');dot.width=dot.height=32;const x=dot.getContext('2d'),r=x.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.35,'#ffd9a0');r.addColorStop(1,'#0000');x.fillStyle=r;x.fillRect(0,0,32,32);
-  const p=new T.Points(g,new T.PointsMaterial({size:.15,map:new T.CanvasTexture(dot),vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));p.frustumCulled=false;S.add(p);emb={src,a,c,g,d:[...Array(n)].map((_,i)=>({f:src[i%src.length],o:Math.random(),v:rnd(.16,.4),x:rnd(-1,1),w:rnd(1,4)}))}}
-export function blast(p,size,o={}){const m=new T.Mesh(quad,make(burst,{k:{value:0},smoky:{value:o.smoky??0},cold:{value:o.cold?1:0},hot:{value:o.color??ORANGE}}));m.position.copy(p);m.scale.setScalar(size*2);m.renderOrder=o.order??0;S.add(m);bursts.push({m,life:o.life??1.5,t:0,v:o.rise??.9,roll:rnd(-.3,.3)})}
+  const p=new T.Points(g,new T.PointsMaterial({size:.15,map:new T.CanvasTexture(dot),vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));p.frustumCulled=false;to.add(p);emb={src,a,c,g,d:[...Array(n)].map((_,i)=>({f:src[i%src.length],o:Math.random(),v:rnd(.16,.4),x:rnd(-1,1),w:rnd(1,4)}))}}
+export function blast(p,size,o={}){const m=new T.Mesh(quad,make(burst,{k:{value:0},smoky:{value:o.smoky??0},cold:{value:o.cold?1:0},red:{value:o.red||0},hot:{value:o.color??ORANGE}}));m.position.copy(p);m.scale.setScalar(size*2);m.renderOrder=o.order??0;S.add(m);bursts.push({m,life:o.life??1.5,t:0,v:o.rise??.9,roll:rnd(-.3,.3)})}
 export function clear(){bursts.forEach(b=>{S.remove(b.m);b.m.material.dispose()});bursts=[]}
 export function update(dt,cam){clock.value=(clock.value+dt)%4000;
   for(const m of columns)m.rotation.y=Math.atan2(cam.x-m.position.x,cam.z-m.position.z);

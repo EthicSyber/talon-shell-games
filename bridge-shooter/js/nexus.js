@@ -93,3 +93,35 @@ void main(){vec2 u=vec2(atan(p.x,p.z)*4.6,p.y*.9);vec2 r=vec2(1.,1.732),h=r*.5,a
     const x=o.x-this.x,z=o.z-this.z,A=d.x*d.x+d.z*d.z,B=x*d.x+z*d.z,Q=B*B-A*(x*x+z*z-3.4);if(Q<0)return null;const s=(-B-Math.sqrt(Q))/A,y=o.y+d.y*s;return s>0&&y>0&&y<10?{t:s,p:o.clone().addScaledVector(d,s),part:'body'}:null}
   free(s){s.remove(this.mesh);this.mesh.traverse(o=>{o.geometry?.dispose();if(o.material)o.material.dispose()})}
 }
+// A small nexus: one release tank, a hovering hourglass and four legs, about as tall as a Heavy RAT with his arms up.
+// It wears a dome until she breaks its link, then the hourglass can be shot.
+export class Node{
+  constructor(x,z){Object.assign(this,{kind:'node',k:KINDS.node,x,z,y:0,hp:KINDS.node.hp,st:'core',t:0,age:Math.random()*5,flash:0,sway:0,lean:0,gone:0,hot:0,cool:3,shield:0,dim:0,ramp:0,up:true,shk:0,open:0});
+    this.u={uTint:{value:new T.Color()},uDim:{value:0},uMix:{value:0}};const G=this.mesh=new T.Group();G.position.set(x,0,z);this.reds=[];
+    const edge=this.edge=new T.LineBasicMaterial({color:'#e2483a',transparent:true,opacity:.75}),metal=new T.MeshLambertMaterial({color:'#343841'}),dark=new T.MeshLambertMaterial({color:'#1d2027'}),red=(o={})=>{const m=new T.MeshBasicMaterial({color:RED,...o});this.reds.push(m);return m};
+    const add=(g,m,p,to=G,ol=true)=>{const a=new T.Mesh(g,m);if(p)a.position.copy(p);to.add(a);if(ol)a.add(new T.LineSegments(new T.EdgesGeometry(g,32),edge));return a};
+    add(new T.CylinderGeometry(.82,1.1,.42,20),metal,V(0,.21,0));add(new T.CylinderGeometry(.66,.8,.2,20),dark,V(0,.5,0));
+    const w=wrap.clone();w.repeat.set(2,.5);w.offset.y=.5;w.needsUpdate=true;this.w=w;add(new T.CylinderGeometry(.56,.62,1.15,24,1,true),new T.MeshLambertMaterial({map:w,emissive:'#fff',emissiveMap:w,emissiveIntensity:.6}),V(0,1.15,0),G,false);add(new T.CylinderGeometry(.74,.6,.24,20),metal,V(0,1.84,0));
+    for(let i=0;i<4;i++){const b=new T.Group();b.rotation.y=i*Math.PI/2+Math.PI/4;G.add(b);add(new T.CylinderGeometry(.15,.15,.8,12,1,true),new T.MeshBasicMaterial({map:pod}),V(0,1.15,.68),b,false);for(const y of[.72,1.58])add(new T.CylinderGeometry(.18,.18,.08,10),metal,V(0,y,.68),b,false)}
+    const C=this.core=new T.Group();C.position.y=2.75;G.add(C);const prof=[[.34,-.62],[.36,-.5],[.3,-.32],[.14,-.12],[.06,0],[.14,.12],[.3,.32],[.36,.5],[.34,.62]].map(p=>new T.Vector2(...p));
+    this.glass=add(new T.LatheGeometry(new T.SplineCurve(prof).getPoints(26),20),red({transparent:true,opacity:.5,side:T.DoubleSide,blending:T.AdditiveBlending,depthWrite:false}),null,C,false);this.inner=add(new T.LatheGeometry(prof.map(p=>new T.Vector2(p.x*.55,p.y*.92)),14),red({transparent:true,opacity:.95,blending:T.AdditiveBlending,depthWrite:false}),null,C,false);
+    for(const s of[-1,1])add(new T.CylinderGeometry(.44,.44,.12,16),metal,V(0,s*.7,0),C);for(let i=0;i<3;i++){const a=i*2.094;add(new T.CylinderGeometry(.03,.03,1.4,6),metal,V(Math.sin(a)*.42,0,Math.cos(a)*.42),C,false)}
+    this.halo=new T.Sprite(new T.SpriteMaterial({map:glow,color:RED,transparent:true,opacity:.6,blending:T.AdditiveBlending,depthWrite:false,fog:false}));C.add(this.halo);this.reds.push(this.halo.material);
+    this.ring=add(new T.TorusGeometry(.95,.035,6,40).rotateX(Math.PI/2),red({transparent:true,opacity:.8,blending:T.AdditiveBlending,depthWrite:false}),V(0,2.75,0),G,false);
+    const seg=(l,a,b)=>{const g=new T.CylinderGeometry(b,a,l,6);g.translate(0,l/2,0);return g};this.legs=[0,1,2,3].map(i=>{const h=new T.Group();h.position.y=1.84;h.rotation.y=i*Math.PI/2+.5;G.add(h);const a=new T.Group();a.position.z=.62;h.add(a);add(seg(1,.09,.12),metal,null,a);const k=new T.Group();k.position.y=1;a.add(k);add(new T.SphereGeometry(.11,8,6),red(),null,k,false);add(seg(1.7,.11,.01),metal,null,k);return{a,k,i}});
+    this.pool=new T.Mesh(new T.PlaneGeometry(6.5,6.5),new T.MeshBasicMaterial({map:glow,color:RED,transparent:true,opacity:.5,blending:T.AdditiveBlending,depthWrite:false}));this.pool.rotation.x=-Math.PI/2;this.pool.position.y=.04;G.add(this.pool);
+    this.sh=new T.MeshBasicMaterial({color:'#ff4030',transparent:true,opacity:.2,blending:T.AdditiveBlending,depthWrite:false,wireframe:true,fog:false});this.skin=new T.MeshBasicMaterial({color:'#ff2018',transparent:true,opacity:.1,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});
+    this.dome=new T.Group();this.dome.position.y=1.7;const ball=new T.IcosahedronGeometry(2.05,3);this.dome.add(new T.Mesh(ball,this.sh),new T.Mesh(ball,this.skin));G.add(this.dome);G.traverse(o=>o.frustumCulled=false);this.sync()}
+  ripple(){this.shk=1}
+  get alive(){return this.st!=='dead'}
+  sync(){const t=this.age,dead=this.st==='dead',out=dead?clamp(this.t/1.3,0,1):0;this.dim+=((dead||this.ramp>0?1:0)-this.dim)*.12;const c=RED.clone().lerp(TEAL,this.dim).lerp(OFF,out),beat=.75+.25*Math.pow(Math.max(0,Math.sin(t*3.4)),3)+this.flash*.5;for(const m of this.reds)m.color.copy(c);this.edge.color.copy(c).multiplyScalar(.85);this.pool.material.color.copy(c);this.pool.material.opacity=.5*beat*(1-out);
+    this.halo.material.opacity=.6*beat*(1-out);this.halo.scale.set(2.6*beat,3*beat,1);this.core.rotation.y=t*.9;this.core.position.y=2.75+Math.sin(t*1.7)*.07-out*1.1;this.inner.scale.set(beat,1,beat);this.ring.position.y=2.75+Math.sin(t*2.3)*.5;this.ring.rotation.y=t;this.shk=Math.max(0,this.shk-.05);this.mesh.position.x=this.x+(this.flash>.1?Math.sin(t*90)*.03:0);this.mesh.position.y=-this.gone*4;
+    const on=this.up&&!dead;this.dv=(this.dv??1)+((on?1:0)-(this.dv??1))*.15;this.dome.visible=this.dv>.03;this.dome.rotation.y=t*.15;this.sh.opacity=(.16+.08*Math.sin(t*4)+this.shk*.5)*this.dv*(1-.5*Math.min(1,this.ramp));this.skin.opacity=(.07+this.shk*.25)*this.dv;this.dome.scale.setScalar(.9+.1*this.dv);for(const m of[this.sh,this.skin])m.color.copy(c);
+    for(const l of this.legs){l.a.rotation.x=.85+Math.sin(t*1.6+l.i*1.7)*.05+out*.6;l.k.rotation.x=1.45+Math.sin(t*1.9+l.i)*.06}}
+  at(u,v){return V(this.x+(u-.5)*1.4,(1-v)*3.9,this.z)}
+  get headAt(){return V(this.x,this.core.position.y,this.z)}
+  hit(o,d){if(this.up){const b=V(this.x,1.7,this.z).sub(o),m=b.dot(d),q=b.lengthSq()-m*m;if(m>0&&q<4.2){const t=m-Math.sqrt(4.2-q);if(t>0)return{t,p:o.clone().addScaledVector(d,t),part:'dome'}}return null}
+    const c=this.headAt,t=c.clone().sub(o).dot(d),p=o.clone().addScaledVector(d,t),e=p.clone().sub(c);if(t>0&&Math.abs(e.y)<.78&&Math.hypot(e.x,e.z)<.56)return{t,p,part:'head'};
+    const x=o.x-this.x,z=o.z-this.z,A=d.x*d.x+d.z*d.z,B=x*d.x+z*d.z,Q=B*B-A*(x*x+z*z-.55);if(Q<0)return null;const s=(-B-Math.sqrt(Q))/A,y=o.y+d.y*s;return s>0&&y>0&&y<2?{t:s,p:o.clone().addScaledVector(d,s),part:'body'}:null}
+  free(s){s.remove(this.mesh);this.w.dispose();this.mesh.traverse(o=>{if(!o.isSprite)o.geometry?.dispose();if(o.material)o.material.dispose()})}
+}
