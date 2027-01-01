@@ -521,6 +521,8 @@ $('#gifts').innerHTML=Object.entries(PICK).map(([k,p])=>`<button data-g="${k}">$
 $('#modeBtn').onclick=()=>mode==='free'?menu():begin('free');$('#goWaves').onclick=()=>begin('waves');$('#goBoss').onclick=()=>begin('boss');$('#goFree').onclick=()=>begin('free');$('#again').onclick=retry;$('#toMenu').onclick=menu;
 $('#pick').innerHTML=STAGES.map((s,i)=>`<button data-s="${i}" disabled><b>${i+1}</b>${s.name}</button>`).join('');$('#pick').onpointerover=e=>{const b=e.target.closest('button');if(b&&mode==='menu'&&!b.disabled)bridge.set(STAGES[b.dataset.s].type)};$('#pick').onclick=e=>{const b=e.target.closest('button');if(b)begin('waves',+b.dataset.s)};$('#lvs').onclick=e=>{if(e.target.dataset.l){P.lv=+e.target.dataset.l;lvUi()}};
 
+// the ghostly white glitch and the widow on every button but the touch controls (css/haunt.css, shared with the other games)
+document.querySelectorAll('button,.btn').forEach(b=>{if(!b.closest('#touch'))b.classList.add('haunt')});
 bridge.set('cable');props.layout(STAGES[0]);
 let ok=false,n=0;const all=37,tick=()=>{$('#load b').textContent=Math.round(++n/all*100)+'%'};
 Promise.all([Talon.load(tick),loadFoes(tick),loadNexus(tick)]).then(()=>{ok=true;$('#load').hidden=true;document.querySelectorAll('#start button').forEach(b=>b.disabled=false)}).catch(()=>{$('#load').textContent='The art did not load. Reload the page to try again.'});

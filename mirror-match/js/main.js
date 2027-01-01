@@ -43,7 +43,7 @@ const view = new Renderer($('stage'));
 let match = null, mode = null, look = null, cpus = [null, null], paused = false, rung = 0, dummy = 'stand', run = 0, over = 0, acc = 0, lastT = 0;
 
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); for (const [k, v] of Object.entries(props.data || {})) n.dataset[k] = v; n.append(...kids.filter((k) => k != null)); return n; };
-const seg = (label, list, value, set) => { const box = el('div', { className: 'seg', role: 'group', ariaLabel: label }); for (const [v, text, color] of list) { const b = el('button', { type: 'button', textContent: color ? '' : text, ariaLabel: text, title: color ? text : '', ariaPressed: String(v === value) }); if (color) { b.className = 'dot'; b.style.setProperty('--c', color); } b.onclick = () => { for (const x of box.children) x.ariaPressed = 'false'; b.ariaPressed = 'true'; audio.play('ui'); set(v); }; box.append(b); } return el('div', { className: 'set' }, el('span', { textContent: label }), box); };
+const seg = (label, list, value, set) => { const box = el('div', { className: 'seg', role: 'group', ariaLabel: label }); for (const [v, text, color] of list) { const b = el('button', { type: 'button', textContent: color ? '' : text, ariaLabel: text, title: color ? text : '', ariaPressed: String(v === value) }); b.className = color ? 'dot haunt' : 'haunt'; if (color) { b.style.setProperty('--c', color); } b.onclick = () => { for (const x of box.children) x.ariaPressed = 'false'; b.ariaPressed = 'true'; audio.play('ui'); set(v); }; box.append(b); } return el('div', { className: 'set' }, el('span', { textContent: label }), box); };
 
 // ---- screens
 
@@ -61,7 +61,7 @@ document.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => { audi
 
 function card(id, side) {
   const f = FIGHTERS[id], cv = el('canvas', { width: 420, height: 440 });
-  const b = el('button', { type: 'button', className: 'card', ariaPressed: String(pick[side] === id), data: { char: id } }, cv, el('b', { textContent: f.name }), el('span', { textContent: f.line }));
+  const b = el('button', { type: 'button', className: 'card haunt', ariaPressed: String(pick[side] === id), data: { char: id } }, cv, el('i'), el('b', { textContent: f.name }), el('span', { textContent: f.line }));
   b.onclick = () => { pick[side] = id; commit(); audio.play('ui'); for (const c of b.parentElement.children) c.ariaPressed = String(c === b); suitRow(); };
   assets.portrait(id, cv, side === 'p2' ? -1 : 1, id === 'talon' ? '' : pick.skins?.[side]);
   return b;
@@ -130,7 +130,7 @@ function show2play() { document.body.dataset.screen = 'play'; $('title').hidden 
 
 function coach() {
   const c = $('coach'), note = el('span', { textContent: 'Hit the opponent to see damage.' }); note.id = 'coach-note';
-  c.replaceChildren(note, ...[['stand', 'Stand'], ['crouch', 'Crouch'], ['jump', 'Jump'], ['block', 'Block'], ['low', 'Block low'], ['fight', 'Fight back']].map(([v, t]) => { const b = el('button', { type: 'button', textContent: t, className: 'quiet', ariaPressed: String(dummy === v) }); b.onclick = () => { dummy = v; coach(); $('stage').focus(); }; if (dummy === v) b.style.cssText = 'background:#fff;color:#0b0810'; return b; }));
+  c.replaceChildren(note, ...[['stand', 'Stand'], ['crouch', 'Crouch'], ['jump', 'Jump'], ['block', 'Block'], ['low', 'Block low'], ['fight', 'Fight back']].map(([v, t]) => { const b = el('button', { type: 'button', textContent: t, className: 'quiet haunt', ariaPressed: String(dummy === v) }); b.onclick = () => { dummy = v; coach(); $('stage').focus(); }; return b; }));
 }
 
 function inputs() {
@@ -190,20 +190,23 @@ const finish2 = (again) => box('slim', 'Ready?', [], [['Try again', again], ['Ma
 
 // ---- panels
 
+function calmUi() { document.body.classList.toggle('calm', !!opt.calm); }
+calmUi();
+
 // The front page with all the games: one folder up on a site, its own page on claude.ai.
 const GAMES = /claude|anthropic/.test(location.hostname) ? { href: '../', target: '_blank', rel: 'noopener' } : { href: '../' };
 for (const a of document.querySelectorAll('.to-games')) Object.assign(a, GAMES);
 
 function box(cls, title, body, buttons, onClose) {
   const d = $('box'); d.className = cls; let acted = false; if (d.open) d.close();
-  const stack = el('div', { className: 'stack' }, ...buttons.map(([t, fn], i) => { const b = el('button', { type: 'button', className: i ? 'quiet' : 'main', textContent: t }); b.onclick = () => { acted = true; audio.play('ui'); d.onclose = null; d.close(); fn(); }; return b; }));
-  if (buttons.some(([t]) => t === 'Main menu')) stack.append(el('a', { className: 'quiet', textContent: 'All games', ...GAMES }));
+  const stack = el('div', { className: 'stack' }, ...buttons.map(([t, fn], i) => { const b = el('button', { type: 'button', className: i ? 'quiet haunt' : 'main haunt', textContent: t }); b.onclick = () => { acted = true; audio.play('ui'); d.onclose = null; d.close(); fn(); }; return b; }));
+  if (buttons.some(([t]) => t === 'Main menu')) stack.append(el('a', { className: 'quiet haunt', textContent: 'All games', ...GAMES }));
   d.replaceChildren(el('header', {}, el('h2', { textContent: title })), ...body.filter(Boolean), stack);
   // A dialog's close event arrives late: if the dialog is open again by then, the event belongs to the box before this one.
   d.onclose = () => { if (d.open || acted) return; d.onclose = null; (onClose || buttons.at(-1)[1])(); };
   d.showModal(); return d;
 }
-function panel(title, body, onClose) { const d = box('', title, body, [['Close', onClose || (() => {})]], onClose); const b = d.querySelector('.stack button'); b.className = 'quiet'; d.scrollTop = 0; return d; }
+function panel(title, body, onClose) { const d = box('', title, body, [['Close', onClose || (() => {})]], onClose); const b = d.querySelector('.stack button'); b.className = 'quiet haunt'; d.scrollTop = 0; return d; }
 
 function pause() {
   if (!match || paused || over || match.phase === 'over' || $('box').open) return; paused = true; audio.hush(true);
@@ -229,7 +232,7 @@ function moves(char, back, form) {
     row(['p', 'k', 'l'].map((b) => el('kbd', { textContent: k[b] })), `In the air: ${F.moves[F.cmd.air].name}`, F.moves[F.cmd.air]);
     for (const [cmd, id2] of Object.entries(F.cmd)) if (cmd !== 'air' && !(cmd.startsWith('236') && Object.entries(F.cmd).some(([c, i]) => i === id2 && !c.startsWith('236')))) row(keysFor(cmd, k), F.moves[id2].name, F.moves[id2]);
   };
-  const paint = () => { tabs.replaceChildren(...Object.keys(FIGHTERS).map((c) => { const b = el('button', { type: 'button', textContent: FIGHTERS[c].name, className: c === char ? 'main' : 'quiet' }); b.onclick = () => moves(c, back); return b; }), ...Object.entries(f.forms).map(([id, F]) => { const b = el('button', { type: 'button', textContent: F.name, className: 'quiet' }); if (id === form) b.style.cssText = 'background:#fff;color:#0b0810'; b.onclick = () => { form = id; paint(); }; return b; })); fill(form); };
+  const paint = () => { tabs.replaceChildren(...Object.keys(FIGHTERS).map((c) => { const b = el('button', { type: 'button', textContent: FIGHTERS[c].name, className: 'quiet haunt', ariaPressed: String(c === char) }); b.onclick = () => moves(c, back); return b; }), ...Object.entries(f.forms).map(([id, F]) => { const b = el('button', { type: 'button', textContent: F.name, className: 'quiet haunt', ariaPressed: String(id === form) }); b.onclick = () => { form = id; paint(); }; return b; })); fill(form); };
   paint();
   const rules = el('dl', { className: 'rules' }, ...[['Move', `${k.dir}. Tap a direction twice to dash; a back dash slips through attacks.`], ['Jump', 'Press up, with toward or away to steer. Any attack button strikes in the air. Up together with a button is an up move instead.'], ['Crouch', 'Hold down. Shots and lasers that fly high pass over you.'], ['Block', 'Hold away. Low attacks must be blocked crouching, attacks from the air standing. Blocking drains your shell, the thin white bar, and an empty shell breaks.'], ['Perfect block', 'Tap away just as the hit lands. It costs nothing and earns hack.'], ['Break out', `While being hit, ↓ + ${k.h} spends 50 hack to escape. Once a round.`]].map(([t, d]) => el('div', {}, el('dt', { textContent: t }), el('dd', { textContent: d }))));
   panel('Move list', [el('p', { textContent: '→ means toward the opponent and ← means away. Any hit that lands can be cancelled into a special.' }), rules, tabs, list], back);
@@ -238,7 +241,7 @@ function moves(char, back, form) {
 function options(back) {
   const row = (label, list, key, after) => { const r = seg(label, list, opt[key], (v) => { opt[key] = v; commit(); after?.(); }); return el('div', { className: 'opt' }, el('span', { textContent: label }), r.lastChild); }, yes = [[true, 'On'], [false, 'Off']];
   const snd = () => { audio.unlock(); audio.settings({ sound: opt.sound, music: opt.music }); };
-  panel('Options', [row('Sound effects', yes, 'sound', snd), row('Music', yes, 'music', snd), row('Power-ups in fights', yes, 'pickups'), row('Calm effects (less shake and flash)', yes, 'calm', () => { view.calm = opt.calm || still.matches; }), row('Title picture', [['moving', 'Talon Shell'], ['server', 'Server room'], ['bridge', 'The bridge']], 'art', () => { if (document.body.dataset.screen === 'title') show('title'); }), row('Fighter detail', [['auto', 'Auto'], ['high', 'Full'], ['light', 'Light']], 'detail'),
+  panel('Options', [row('Sound effects', yes, 'sound', snd), row('Music', yes, 'music', snd), row('Power-ups in fights', yes, 'pickups'), row('Calm effects (less shake and flash)', yes, 'calm', () => { view.calm = opt.calm || still.matches; calmUi(); }), row('Title picture', [['moving', 'Talon Shell'], ['server', 'Server room'], ['bridge', 'The bridge']], 'art', () => { if (document.body.dataset.screen === 'title') show('title'); }), row('Fighter detail', [['auto', 'Auto'], ['high', 'Full'], ['light', 'Light']], 'detail'),
     el('div', { className: 'opt' }, el('span', { textContent: 'Two-player keys' }), el('small', { textContent: 'Left: WASD, F G H to attack, T hack, R form, Y ultimate. Right: arrows, K L ; to attack, O hack, I form, P ultimate (or the number pad).' }))], back);
 }
 

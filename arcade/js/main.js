@@ -12,11 +12,12 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 let op = null, screen = 'modes', mode = null, stage = null, def = null, run = null, shopDone = null;
 
 /* ---------- Screens ---------- */
-const layers = ['modes', 'select', 'panel'];
+const layers = ['modes', 'select', 'panel', 'menu'];
 function show(name) {
   screen = name; for (const l of layers) $(l).hidden = l !== name;
   $('hud').hidden = $('powers').hidden = name !== 'play'; document.body.dataset.screen = name;
-  sound.duck(name === 'panel');
+  sound.duck(name === 'panel' || name === 'menu');
+  if (name === 'panel') { const on = !!stage && !!run && !run.over; $('panel-menu').hidden = !on; for (const n of $('panel-nav').querySelectorAll('.link')) n.hidden = on; }
 }
 function theme(s) {
   document.documentElement.style.setProperty('--accent', s ? s.accent : '#ff5a60');
@@ -33,7 +34,7 @@ function panel({ kicker, title, text, body = [], actions, won }) {
   if (kicker) box.append(el('p', 'kicker', kicker));
   const h = el('h2', '', title); h.id = 'panel-title'; box.append(h); if (text) box.append(el('p', 'lead', text)); box.append(...body);
   const row = el('div', 'actions');
-  actions.forEach(([label, go], i) => { const b = el('button', i ? 'btn quiet' : 'btn', label); b.type = 'button'; b.addEventListener('click', go); row.append(b); });
+  actions.forEach(([label, go], i) => { const b = el('button', i ? 'haunt btn quiet' : 'haunt btn', label); b.type = 'button'; b.addEventListener('click', go); row.append(b); });
   if (actions.length) box.append(row); show('panel'); row.firstChild?.focus({ preventScroll: true });
 }
 const list = items => { const ul = el('ul', 'how'); ul.append(...items.map(t => el('li', '', t))); return ul; };
@@ -100,7 +101,7 @@ const g = {
   /** Offer a few upgrades. `items` are { name, text, take() }. */
   choose(kicker, title, items, done) {
     ptr.clear(); const grid = el('div', 'shop'); shopDone = () => {}; const pickOne = it => { shopDone = null; it.take(); sound.play('level'); ptr.clear(); show('play'); canvas.focus({ preventScroll: true }); done(); };
-    for (const it of items) { const b = el('button', 'offer'); b.type = 'button'; b.append(el('strong', '', it.name), el('span', '', it.text)); b.addEventListener('click', () => pickOne(it)); grid.append(b); }
+    for (const it of items) { const b = el('button', 'haunt offer'); b.type = 'button'; b.append(el('strong', '', it.name), el('span', '', it.text)); b.addEventListener('click', () => pickOne(it)); grid.append(b); }
     panel({ kicker, title, body: [grid], actions: [] }); grid.firstChild.focus({ preventScroll: true });
   },
   save(key, value) { save.keep(op, key, value); }, load(key) { return op.kept?.[key]; },
@@ -126,7 +127,7 @@ const g = {
   shop(purse, items, done) {
     shopDone = () => { shopDone = null; ptr.clear(); show('play'); done(); };
     const grid = el('div', 'shop'), money = el('p', 'purse'), buttons = items.map(it => {
-      const b = el('button', 'offer'); b.type = 'button'; const price = el('span', 'price'); b.append(el('strong', '', it.name), el('span', '', it.text), price);
+      const b = el('button', 'haunt offer'); b.type = 'button'; const price = el('span', 'price'); b.append(el('strong', '', it.name), el('span', '', it.text), price);
       b.refresh = () => { const max = !it.ok(); price.textContent = max ? 'Full' : `${it.cost()} tokens`; b.disabled = !it.can(); };
       b.addEventListener('click', () => { if (!it.can()) return; it.take(); sound.play('good'); refresh(); hud(); }); grid.append(b); return b;
     });
@@ -154,10 +155,15 @@ function ending(m, rows) {
   panel({ kicker: 'Every stage cleared', won: true, title: m.id === 'breach' ? 'System compromised' : `${m.name} complete`, text: m.end, body: [sheet([...rows.filter(r => !r[0].endsWith(' reached')), [`Best ${m.name} total`, m.stages.reduce((n, s) => n + (op.best[s.id] || 0), 0).toLocaleString()]])],
     actions: [['All modes', () => modes(true)], ['All stages', () => select(true)], ['Play it again', () => brief(STAGES.indexOf(m.stages.at(-1)))]] });
 }
+/** The menu: over the game, or over a choice in the middle of a run. */
+let under = 'play';
 function pause() {
-  if (screen !== 'play' || run.over) return; ptr.clear();
-  panel({ kicker: def.name, title: 'Paused', body: [list(def.how)], actions: [['Resume', resume], ['Restart', () => begin(run.i, run.endless)], ['Leave stage', () => { save.record(op, def.id, Math.round(run.score), run.level); select(true); }]] });
+  if (screen !== 'play' && screen !== 'panel' || !stage || !run || run.over) return; ptr.clear(); under = screen;
+  $('menu-stage').textContent = def.name; $('menu-stages').textContent = `All ${mode.name} stages`; $('menu-how').replaceChildren(...def.how.map(t => el('li', '', t))); $('menu').scrollTop = 0; show('menu'); $('menu-resume').focus({ preventScroll: true });
 }
+function unpause() { if (under === 'play') return resume(); show('panel'); $('panel-body').querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); }
+/** Out of a run from the menu, keeping what it earned. */
+function leave(go) { if (run && stage) save.record(op, def.id, Math.round(run.score), run.level); shopDone = null; go?.(); }
 function resume() { ptr.clear(); show('play'); canvas.focus({ preventScroll: true }); }
 const SLOTS = ['q', 'e', 'r', 'g', 't'];
 function power(k) {
@@ -195,7 +201,7 @@ function draw() {
   if (fx.flash > 0) { c.globalAlpha = fx.flash; c.fillStyle = fx.flashColour; c.fillRect(0, 0, field.W, field.H); c.globalAlpha = 1; }
 }
 let then = performance.now(), posed = 0;
-function frame(now) { const dt = Math.min(0.04, (now - then) / 1000); then = now; if (screen !== 'panel' || !stage) rain.update(dt); if (!window.arcade.manual) step(dt); draw(); if ((screen === 'select' || screen === 'modes') && now - posed > 66) { posed = now; pose(now); } requestAnimationFrame(frame); }
+function frame(now) { const dt = Math.min(0.04, (now - then) / 1000); then = now; if (screen !== 'menu' && (screen !== 'panel' || !stage)) rain.update(dt); if (!window.arcade.manual) step(dt); draw(); if ((screen === 'select' || screen === 'modes') && now - posed > 66) { posed = now; pose(now); } requestAnimationFrame(frame); }
 
 /* ---------- Controls ---------- */
 const TAKEN = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -204,7 +210,9 @@ addEventListener('keydown', e => {
   if (screen === 'play') {
     if (TAKEN.has(e.code)) e.preventDefault(); if (e.repeat) return;
     if (e.code === 'Escape' || e.code === 'KeyP') pause(); else if (e.code === 'KeyQ') power('q'); else if (e.code === 'KeyE') power('e'); else if (e.code === 'KeyR') power('r'); else if (e.code === 'KeyG') power('g'); else if (e.code === 'KeyT') power('t'); else ptr.key(e.code, true);
-  } else if (e.code === 'Escape' && !e.repeat && screen === 'panel') { if (shopDone) return; if (stage && !run.over) resume(); else select(true); }
+  } else if (e.code === 'Escape' && !e.repeat && screen === 'menu') unpause();
+  else if (e.code === 'KeyP' && !e.repeat && screen === 'menu') unpause();
+  else if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat && screen === 'panel') { if (stage && !run.over) pause(); else if (e.code === 'Escape') select(true); }
   else if (screen === 'select' && e.code === 'Escape') modes(true);
   else if ((screen === 'select' || screen === 'modes') && /^Digit[1-9]$/.test(e.code)) $(screen === 'select' ? 'deck' : 'sets').children[e.code[5] - 1]?.click();
 });
@@ -215,7 +223,10 @@ addEventListener('pointerdown', sound.wake, true); addEventListener('keydown', s
 let sized = 0;
 addEventListener('resize', () => { field.fit(canvas); cancelAnimationFrame(sized); sized = requestAnimationFrame(() => rain.fit()); });
 for (const k of SLOTS) $(`power-${k}`).addEventListener('pointerdown', e => { e.preventDefault(); power(k); });
-$('pause').addEventListener('click', pause);
+for (const id of ['pause', 'panel-menu']) $(id).addEventListener('click', pause);
+$('menu-resume').addEventListener('click', unpause); $('menu-restart').addEventListener('click', () => leave(() => begin(run.i, run.endless)));
+$('menu-stages').addEventListener('click', () => leave(() => select(true))); $('menu-modes').addEventListener('click', () => leave(() => modes(true))); $('panel-modes').addEventListener('click', () => modes(true));
+$('menu-games').addEventListener('click', () => { if (run && stage) save.record(op, def.id, Math.round(run.score), run.level); });
 function mute(m) { sound.setMuted(m); for (const b of document.querySelectorAll('.sound')) { b.textContent = m ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(!m)); } }
 for (const b of document.querySelectorAll('.sound')) b.addEventListener('click', () => { save.setMuted(!save.muted()); mute(save.muted()); });
 $('to-modes').addEventListener('click', () => modes(true));
@@ -223,7 +234,7 @@ $('open-all').addEventListener('change', e => { op.openAll = e.target.checked; s
 
 if (reduced) document.body.classList.add('still');
 // The games' front page is one folder up on the site. On claude.ai every page has an address of its own.
-if (/claude|anthropic/.test(location.hostname)) Object.assign($('to-games'), { href: '../', target: '_blank', rel: 'noopener' });
+if (/claude|anthropic/.test(location.hostname)) for (const a of document.querySelectorAll('.home')) Object.assign(a, { href: '../', target: '_blank', rel: 'noopener' });
 op = save.operator(save.last() || 'guest'); mute(save.muted()); field.fit(canvas); $('title-mark').append(mark()); modes();
 // A handle for the play-test script in tests/.
 window.arcade = { manual: false, step, hud, field, ptr, power, begin, stages: STAGES, get run() { return run; }, get stage() { return stage; }, get screen() { return screen; } };

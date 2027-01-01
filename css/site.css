@@ -48,7 +48,6 @@ h2 { font-size: clamp(36px, 4.4vw, 56px); line-height: 0.95; }
 .pic:hover + .text h2 { text-shadow: 0.045em 0 #ff2b4acc, -0.045em 0 #2fe3f0cc; }
 .how { color: #b4c0d4; }
 .play { margin-top: 8px; min-height: 52px; padding: 0 24px; display: inline-flex; align-items: center; border-radius: 4px; background: #5fe3e6; color: #07161a; font-size: 23px; text-decoration: none; }
-.play:hover { background: #fff; }
 
 footer { background: #c8192b; padding: 24px max(5vw, 16px); display: flex; gap: 20px; align-items: center; }
 footer img { width: 96px; height: 96px; flex: none; }

@@ -10,6 +10,7 @@
   <link rel="icon" href="images/icon.png" type="image/png">
   <link rel="preload" href="images/banner.webp" as="image">
   <link rel="stylesheet" href="css/arcade.css">
+  <link rel="stylesheet" href="css/haunt.css">
 </head>
 <body data-screen="modes">
   <div id="backdrop" aria-hidden="true"></div>
@@ -22,7 +23,7 @@
       <div class="bar"><span id="meter-name"></span><div class="track"><div id="meter"></div></div></div>
     </div>
     <p class="hud-score"><strong id="score">0</strong> <span>Best <span id="best">0</span></span></p>
-    <button id="pause" class="btn quiet" type="button">Pause</button>
+    <button id="pause" class="haunt btn quiet menu-btn" type="button" aria-label="Menu, pauses the game"><span class="bars"></span>Menu</button>
     <div id="key" hidden></div>
   </header>
   <div id="powers" hidden>
@@ -35,17 +36,36 @@
 
   <main>
     <section id="modes">
-      <header><div id="title-mark"></div><h1>Talon Shell <span>Arcade</span></h1><p><a id="to-games" class="link" href="../">All games</a> <button class="sound link" type="button">Sound on</button></p></header>
+      <header><div id="title-mark"></div><h1>Talon Shell <span>Arcade</span></h1><p><a id="to-games" class="haunt-link link home" href="../">All games</a> <button class="sound link haunt-link" type="button">Sound on</button></p></header>
       <div id="sets" class="deck"></div>
     </section>
 
     <section id="select" hidden>
-      <header><h2 id="mode-title">Core Breach</h2><p><button id="to-modes" class="link" type="button">All modes</button> <button class="sound link" type="button">Sound on</button></p></header>
+      <header><h2 id="mode-title">Core Breach</h2><p><button id="to-modes" class="haunt-link link" type="button">All modes</button> <a class="haunt-link link home" href="../">All games</a> <button class="sound link haunt-link" type="button">Sound on</button></p></header>
       <div id="deck" class="deck"></div>
       <label class="open-all" for="open-all"><input id="open-all" type="checkbox"> Open every stage in every mode</label>
     </section>
 
-    <section id="panel" role="dialog" aria-labelledby="panel-title" hidden><div id="panel-body"></div></section>
+    <section id="panel" role="dialog" aria-labelledby="panel-title" hidden>
+      <nav id="panel-nav"><button id="panel-menu" class="haunt btn quiet menu-btn" type="button"><span class="bars"></span>Menu</button><button id="panel-modes" class="haunt-link link" type="button">All modes</button><a class="haunt-link link home" href="../">All games</a></nav>
+      <div id="panel-body"></div>
+    </section>
+
+    <section id="menu" role="dialog" aria-labelledby="menu-title" hidden>
+      <div class="menu-box">
+        <p id="menu-stage" class="kicker"></p>
+        <h2 id="menu-title">Paused</h2>
+        <div class="menu-list">
+          <button id="menu-resume" class="haunt btn" type="button">Keep playing</button>
+          <button id="menu-restart" class="haunt btn quiet" type="button">Restart this stage</button>
+          <button id="menu-stages" class="haunt btn quiet" type="button"></button>
+          <button id="menu-modes" class="haunt btn quiet" type="button">All modes</button>
+          <a id="menu-games" class="haunt btn quiet home" href="../">All games</a>
+        </div>
+        <p class="fine">Your best score is kept when you leave. The stage itself starts over. <button class="sound link haunt-link" type="button">Sound on</button></p>
+        <ul id="menu-how" class="how"></ul>
+      </div>
+    </section>
   </main>
   <noscript><p class="lead">Talon Shell Arcade needs JavaScript to run.</p></noscript>
   <script type="module" src="js/main.js"></script>

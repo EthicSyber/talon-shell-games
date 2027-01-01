@@ -9,30 +9,31 @@
   <meta name="theme-color" content="#07070d">
   <link rel="icon" href="images/icon.png" type="image/png">
   <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="css/haunt.css">
 </head>
 <body data-screen="title">
   <main id="title" class="screen">
     <h1 class="unseen">Talon Shell, DED-HACK Mirror Match</h1>
     <div class="art"><video id="art" src="images/title.mp4" poster="images/title.webp" muted loop playsinline aria-hidden="true"></video><img id="still" alt="" hidden></div>
     <nav id="menu" aria-label="Game modes">
-      <button type="button" data-mode="arcade"><b>Arcade</b><span id="ladder-note">Five fights, each harder than the last</span></button>
-      <button type="button" data-mode="cpu"><b>Versus computer</b><span>Pick both fighters and the level</span></button>
-      <button type="button" data-mode="duo"><b>Two players</b><span>Share the keyboard, or plug in gamepads</span></button>
-      <button type="button" data-mode="training"><b>Training</b><span>Endless meter and a patient opponent</span></button>
-      <div class="small"><button type="button" data-mode="watch">Watch a match</button><button type="button" data-open="moves">Move list</button><button type="button" data-open="options">Options</button><a class="to-games" href="../">All games</a></div>
+      <button type="button" class="haunt" data-mode="arcade"><b>Arcade</b><span id="ladder-note">Five fights, each harder than the last</span></button>
+      <button type="button" class="haunt" data-mode="cpu"><b>Versus computer</b><span>Pick both fighters and the level</span></button>
+      <button type="button" class="haunt" data-mode="duo"><b>Two players</b><span>Share the keyboard, or plug in gamepads</span></button>
+      <button type="button" class="haunt" data-mode="training"><b>Training</b><span>Endless meter and a patient opponent</span></button>
+      <div class="small"><button type="button" class="haunt-link" data-mode="watch">Watch a match</button><button type="button" class="haunt-link" data-open="moves">Move list</button><button type="button" class="haunt-link" data-open="options">Options</button><a class="to-games haunt-link" href="../">All games</a></div>
     </nav>
   </main>
 
   <main id="select" class="screen" hidden>
-    <header><h2 id="select-title"></h2><button type="button" class="quiet" data-go="title">Back</button></header>
+    <header><h2 id="select-title"></h2><button type="button" class="quiet haunt" data-go="title">Back</button></header>
     <div class="picks"><section id="pick-1"></section><section id="pick-2"></section></div>
     <footer id="select-set"></footer>
-    <button type="button" id="fight" class="main">Fight</button>
+    <button type="button" id="fight" class="main haunt">Fight</button>
   </main>
 
   <main id="play" hidden>
     <canvas id="stage" width="1280" height="720" tabindex="-1" aria-label="The fight"></canvas>
-    <button type="button" id="pause" class="quiet">Pause</button>
+    <button type="button" id="pause" class="quiet haunt">Pause</button>
     <div id="coach" hidden></div>
     <div id="pad" hidden aria-hidden="true"><div id="stick"><i></i></div><div id="keys"></div></div>
   </main>

@@ -25,7 +25,7 @@ function build() {
   box.id = 'enter';
   box.innerHTML = `<img class="shot" alt=""><div class="term"><div class="sign" aria-hidden="true">${'<img src="images/symbol.webp" alt="">'.repeat(3)}</div><pre aria-hidden="true"></pre><p class="key" aria-hidden="true"></p>
     <div class="track" aria-hidden="true"><i></i></div><p class="state" role="status"></p>
-    <p class="go"><a class="play"></a><button type="button" class="skip">Skip</button></p></div>`;
+    <p class="go"><a class="play haunt"></a><button type="button" class="skip haunt-link">Skip</button></p></div>`;
   document.body.append(box);
 }
 

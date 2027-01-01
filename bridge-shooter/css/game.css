@@ -10,15 +10,15 @@ html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font:16px
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .playing #over{cursor:none}
 button{font:600 18px/1 BC,sans-serif;color:var(--ink);background:var(--steel);border:0;min-height:44px;padding:0 14px;cursor:pointer;border-radius:3px}
-button:hover{background:#27405a}button:disabled{opacity:.45;cursor:default}
+button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 h1,h2{font-family:BC,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 #start,#end,#pause{position:absolute;inset:0;padding:clamp(20px,5vw,64px);display:flex;flex-direction:column;gap:14px;overflow:auto;background:linear-gradient(90deg,#08111bf2 0,#08111bd9 42%,#08111b00 78%);touch-action:auto}
 #start>*{max-width:470px}#end,#pause{align-items:flex-start}
 h1{font-size:clamp(36px,6vw,58px);font-weight:700}#end h2,#pause h2{font-size:48px}
 #start p,#end p,#pause p{margin:0;max-width:44ch}
-.go{display:flex;gap:10px;flex-wrap:wrap}.go button{background:var(--teal);color:#06222a;font-size:21px;min-height:50px;padding:0 22px}.go button:hover{background:#8df3f4}
-.go .alt{background:var(--steel);color:var(--ink)}.go .alt:hover{background:#27405a}
+.go{display:flex;gap:10px;flex-wrap:wrap}.go button{background:var(--teal);color:#06222a;font-size:21px;min-height:50px;padding:0 22px}
+.go .alt{background:var(--steel);color:var(--ink)}
 #load{font-size:14px}
 .keys{display:grid;grid-template-columns:1fr 1fr;gap:5px 22px;margin:4px 0 0;font-size:14.5px}
 .keys div{display:flex;gap:10px;align-items:baseline}.keys dt{font:600 17px BC,sans-serif;color:var(--teal);flex:none}.keys dd{margin:0}
@@ -55,3 +55,9 @@ h1{font-size:clamp(36px,6vw,58px);font-weight:700}#end h2,#pause h2{font-size:48
 .go .btn{font:600 21px/1 BC,sans-serif;display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:3px;text-decoration:none}
 #pause{background:#08111be0;z-index:4}#menuBtn{position:absolute;right:138px;top:14px;z-index:3}
 @media(max-width:640px){#menuBtn{right:16px}#panelBtn{top:64px}#panel{padding-top:120px}}
+/* room for the widow of css/haunt.css, and dark text on her white buttons */
+.go{--widow-x:-38px}#pick{--widow-x:2px}#panel{--widow-x:-15px}.haunt:hover,.haunt:focus-visible{z-index:1}#menuBtn.haunt,#panelBtn.haunt{z-index:3}
+#pick button:hover b,#pick button:focus-visible b{color:#0a0d1c}#panel .haunt::after{width:36px;height:45px;margin-top:-23px}#panel .haunt::before{inset:-4px -10px}
+.haunt:disabled::after,.haunt:disabled::before{display:none}
+/* in the corner buttons she hangs below, so the word stays readable */
+#menuBtn.haunt::after,#panelBtn.haunt::after{right:calc(50% - 20px);top:100%;margin-top:-7px;width:40px;height:50px}#menuBtn.haunt:hover{z-index:4}
