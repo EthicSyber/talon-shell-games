@@ -32,6 +32,8 @@ button, select { font: inherit; color: inherit; cursor: pointer; }
 @media (hover: hover) { #menu > button:hover { translate: -6px 0; background: #2a2a38; } #menu > button:first-child:hover { background: #fff; } }
 .small { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .small button { min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; } .small button:hover { color: #fff; }
+.small a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--soft); text-decoration: underline; text-underline-offset: 4px; } .small a:hover { color: #fff; }
+.stack a { display: grid; place-items: center; text-decoration: none; }
 
 /* Fighter select */
 #select { display: grid; grid-template-rows: auto minmax(270px, 1fr) auto auto; gap: 14px; padding: 18px max(3vw, 16px); }
@@ -108,3 +110,4 @@ kbd { display: inline-grid; place-items: center; min-width: 28px; height: 28px; 
 @media (max-height: 520px) { #box .film { float: right; width: 44%; margin-left: 12px; } }
 @media (max-height: 500px), (max-width: 760px) { #coach { top: 62px; gap: 4px; padding: 4px; width: max-content; max-width: calc(100vw - 12px); } #coach span { font-size: 13px; max-width: 150px; white-space: normal; } #coach button { flex: none; min-height: 40px; padding: 0 9px; font-size: 15px; } }
 @media (max-width: 560px) { #coach { flex-wrap: wrap; justify-content: center; align-self: start; align-content: start; height: max-content; width: 100%; top: 62px; } #coach span { max-width: none; width: 100%; text-align: center; } }
+@media (max-height: 460px) { .slim .stack:has(a) { grid-template-columns: 1fr 1fr; } .slim .stack:has(a) > :first-child { grid-column: 1 / -1; } }

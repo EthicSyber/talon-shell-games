@@ -190,9 +190,14 @@ const finish2 = (again) => box('slim', 'Ready?', [], [['Try again', again], ['Ma
 
 // ---- panels
 
+// The front page with all the games: one folder up on a site, its own page on claude.ai.
+const GAMES = /claude|anthropic/.test(location.hostname) ? { href: '../', target: '_blank', rel: 'noopener' } : { href: '../' };
+for (const a of document.querySelectorAll('.to-games')) Object.assign(a, GAMES);
+
 function box(cls, title, body, buttons, onClose) {
   const d = $('box'); d.className = cls; let acted = false; if (d.open) d.close();
   const stack = el('div', { className: 'stack' }, ...buttons.map(([t, fn], i) => { const b = el('button', { type: 'button', className: i ? 'quiet' : 'main', textContent: t }); b.onclick = () => { acted = true; audio.play('ui'); d.onclose = null; d.close(); fn(); }; return b; }));
+  if (buttons.some(([t]) => t === 'Main menu')) stack.append(el('a', { className: 'quiet', textContent: 'All games', ...GAMES }));
   d.replaceChildren(el('header', {}, el('h2', { textContent: title })), ...body.filter(Boolean), stack);
   // A dialog's close event arrives late: if the dialog is open again by then, the event belongs to the box before this one.
   d.onclose = () => { if (d.open || acted) return; d.onclose = null; (onClose || buttons.at(-1)[1])(); };
