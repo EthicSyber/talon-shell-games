@@ -12,7 +12,7 @@ export const SHOTS=[null,
  {name:'Chain binary',c:'#7a3cff',core:'#eaddff',n:20,w:.09,heavy:1,chain:3}];
 export const TIERS=['Soldiers','Smoke','Wraiths','Red binary ghosts'];
 // where the road is covered: x, z, kind (0 concrete, 1 steel). Nodes are the small RAT Nexuses. Webs are [x, z, width, length].
-const GATE={type:'gate',cars:[[4.8,-133,.9,'#38424c']],cover:[[-2.2,-165],[2.2,-165,1],[0,-175],[-3.1,-178,1],[2.9,-174]],rows:[],girders:[],barrels:[[1,-139],[-3.6,-155],[.3,-161],[-3.9,-162],[3.7,-169],[-.9,-170.5],[2.2,-180],[-1.3,-184]]};
+const GATE={type:'gate',cars:[[4.8,-133,.9,'#38424c']],cover:[[-2.2,-165],[2.2,-165,1],[0,-175],[-3.1,-178,1],[2.9,-174]],rows:[],girders:[],barrels:[[1,-139],[-3.6,-155],[.3,-161],[-3.9,-162],[3.8,-165],[-3.7,-165.5],[2.2,-180],[-1.3,-184]]};
 export const LEVELS=[
  {name:'Harbor crossing',sub:'Suspension bridge',type:'cable',stages:[
   {name:'Entry road',type:'cable',tier:0,hp:1,dmg:1,from:9,gate:-50,nodes:[[0,-42]],

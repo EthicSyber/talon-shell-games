@@ -4,7 +4,7 @@ import {glow,digits} from './bridge.js';
 import * as laptop from './laptop.js';
 import * as Talon from './talon.js';
 import {ACTS,SRC_W,SRC_H} from './talon.js';
-import {Foe,KINDS,load as loadFoes,setup as setupFoes,need,ready,keep} from './foes.js';
+import {Foe,KINDS,darkLook,load as loadFoes,setup as setupFoes,need,ready,keep} from './foes.js';
 import {make as spiderLegs} from './legs.js';
 import * as fx from './fx.js';
 import * as powers from './powers.js';
@@ -291,6 +291,9 @@ function spawn(kind,x,z,side=0,how){if(kind==='nexus'){if(mode==='free'&&range!=
   if(f.st==='run'){f.st='arrive';f.how=how||(tier>1?pickOf(['glass','smoke','glass']):Math.random()<.55?'smoke':'warp');if(k.bug&&f.how!=='glass')f.how='warp';f.u.uFade.value=0;if(f.how==='glass')hourglass(f.x,f.z,Math.max(1.6,k.tall));else snd[f.how]()}
   f.more=mode==='waves'?mult().hp:mode==='boss'&&round>=BOSSES.length?1+.4*Math.floor(round/BOSSES.length):1;f.hp*=f.more;foes.push(f);scene.add(f.mesh);return f}
 // the grenade: a small teal diamond with Talon's binary in it
+// the red thread from the cables to her boots
+function thread(f){if(!f.line){f.line=new T.Mesh(geo,threadM);scene.add(f.line)}const y0=f.y+f.k.tall*1.18,L=Math.max(.1,16-y0);f.line.position.set(f.x,y0+L/2,f.z);f.line.scale.set(.05,L,.05)}
+const threadM=new T.MeshBasicMaterial({color:'#ff2c22',transparent:true,opacity:.9,fog:false,blending:T.AdditiveBlending,depthWrite:false});
 const lineM=new T.MeshBasicMaterial({color:'#ffc8c0',transparent:true,opacity:.8,fog:false});
 const pickOf=(l,was)=>{let m;do m=l[Math.random()*l.length|0];while(l.length>1&&m===was);return m};
 const mineM=new T.MeshLambertMaterial({color:'#2a2d35',emissive:'#1a0504'});
@@ -301,7 +304,7 @@ function mine(from){const G=new T.Group(),b=new T.Mesh(new T.SphereGeometry(.16,
 const SKIP={blade:.28,gunner:.34,heavy:.12};
 function fallen(f,q,d){const s=SKIP[f.kind]||0;q=clamp(q,0,1);f.part('die',s+(1-s)*q);if(f.k.bug)return;f.lay??=clamp(Math.atan2(1.6,d)+.5,.6,1.35);const k=clamp((q-.5)/.5,0,1);f.fall=k*k*(3-2*k)*f.lay;f.y=Math.max(f.y,.04*k)}
 function think(f,dt){f.t+=dt;f.age+=dt;f.flash=Math.max(0,f.flash-dt*6);f.sway=damp(f.sway,0,7,dt);const k=f.k,dx=P.x-f.x,dz=P.z-f.z,d=Math.hypot(dx,dz)||.01,ux=dx/d,uz=dz/d,calm=opt.calm||P.down;const away=s=>{f.x-=ux*s*dt;f.z-=uz*s*dt};if(f.push){away(f.push);f.push=Math.max(0,f.push-dt*22)}
-  if(f.kind==='node')return nodeThink(f,dt,d,calm);if(f.st==='held'||f.st==='thrown')return aloft(f,dt);if(f.line&&f.st!=='drop'){scene.remove(f.line);f.line=null}
+  if(f.kind==='node')return nodeThink(f,dt,d,calm);if(f.st==='held'||f.st==='thrown')return aloft(f,dt);if(f.line&&f.st!=='drop'&&f.st!=='hang'){scene.remove(f.line);f.line=null}
   if(!k.rotor&&!f.k.fixed){f.x=clamp(f.x,-5.6,5.6);f.stab=Math.max(0,(f.stab||0)-dt*1.6);const o=f.st==='leap'||f.st==='drop'||f.st==='turn'?null:props.obs.find(o=>!o.gone&&!o.term&&!o.barrel&&Math.abs(f.x-o.x)<o.hw+.25&&Math.abs(f.z-o.z)<o.hd+.55);
     if(f.kind==='heavy'&&(f.st==='strike'||f.st==='rush')&&!f.did)near(f,1.8,.1);if(o&&o.low&&f.kind==='heavy'){props.smash(o);snd.boom();shake=Math.max(shake,.3)}
     if(f.vy){f.y+=f.vy*dt;f.vy-=17*dt;if(f.y<=0){f.y=0;f.vy=0}}else if(!['leap','drop','turn'].includes(f.st))f.y=f.y>(o?o.h:0)+.01?Math.max(o?o.h:0,f.y-dt*6):damp(f.y,o?o.h+.05:0,14,dt)}f.hkT=Math.max(0,(f.hkT||0)-dt);if(f.hk&&f.hkT<=0&&f.st!=='dead')f.hk=false;
@@ -312,7 +315,7 @@ function think(f,dt){f.t+=dt;f.age+=dt;f.flash=Math.max(0,f.flash-dt*6);f.sway=d
     if(k.rotor){const heli=f.kind==='heli',s=f.hk?0:.25;f.y=Math.max(-9,f.y-dt*(heli?f.t*3.2:1+f.t*7));if(heli)f.show('die',f.t*15);else{f.loop(f.hacked&&f.t<.9?'hack':'fire',12,dt);f.lean=Math.sin(f.t*6)*.35;f.x+=dt*4}
       if((f.trail=(f.trail||0)-dt)<0&&f.t<1.6){f.trail=.07;fx.blast(f.at(rnd(.4,.6),rnd(.35,.6)),rnd(1.2,2),{smoky:rnd(0,1),life:1.5,rise:1.6})}if(!f.did&&(f.y<1||f.t>1.5)){f.did=true;boom(f.at(.5,.6),6,'#ff8a3a',false)}if(f.t>1.55)f.gone=(f.t-1.55)*2.4}
     else if(f.kind==='nexus'){if(Math.random()<dt*9&&f.t<3)spark(f.at(rnd(.2,.8),rnd(.05,.9)),TEAL,8);if(f.t>3.2&&!f.did){f.did=true;boom(f.at(.5,.5),4,TEAL)}f.gone=Math.max(0,(f.t-3.4)*.5)}
-    else{const L={blade:.8,gunner:1,heavy:1.3,widow:1.6,dark:1.6,spider:.75,brood:1}[f.kind],q=Math.min(1,f.t/L);if(f.bare){f.show('open',0);f.fall=q*q*1.4}else if(k.widow)f.part('kneel',q);else fallen(f,q,d);if(!k.widow&&q<.6)away(2.6*(1-q));f.lean=0;const e=f.t-L-.1;if(e>0){f.u.uBlack.value=clamp(e*2.2,0,1);f.u.uFade.value=clamp(1.15-e,0,1);if((f.trail=(f.trail||0)-dt)<0&&e<.9){f.trail=.08;fx.blast(v3(f.x+rnd(-.7,.7)*k.tall/1.95,rnd(.1,.5),f.z+rnd(-.3,.3)),rnd(.5,.9),{cold:true,life:1.2,rise:.9,color:new T.Color('#ff2014')})}}return e<1.15&&f.gone<1}return f.gone<1}
+    else{const L={blade:.8,gunner:1,heavy:1.3,widow:1.6,dark:1.6,spider:.75,brood:1}[f.kind],q=Math.min(1,f.t/L);if(f.bare){f.show('open',0);f.fall=q*q*1.4}else if(k.ultra){f.part('kneel',q);f.fall=q*q*1.25;if(!f.did&&q>.9){f.did=true;boom(v3(f.x,.9,f.z),5,RED,false);boomRing(v3(f.x,.1,f.z),12,.8,RED)}}else if(k.widow)f.part('kneel',q);else fallen(f,q,d);if(!k.widow&&q<.6)away(2.6*(1-q));f.lean=0;const e=f.t-L-.1;if(e>0){f.u.uBlack.value=clamp(e*2.2,0,1);f.u.uFade.value=clamp(1.15-e,0,1);if((f.trail=(f.trail||0)-dt)<0&&e<.9){f.trail=.08;fx.blast(v3(f.x+rnd(-.7,.7)*k.tall/1.95,rnd(.1,.5),f.z+rnd(-.3,.3)),rnd(.5,.9),{cold:true,life:1.2,rise:.9,color:new T.Color('#ff2014')})}}return e<1.15&&f.gone<1}return f.gone<1}
   if(f.st==='hacked'){const own=f.kind==='blade',L=own?1.7:1.5;f.lean=0;if(own)f.part('hack',f.t/L);else{const h=.55;if(f.t<h){f.show('idle',0);f.sway=Math.sin(f.t*46)*.12*(1-f.t/h)}else fallen(f,(f.t-h)/(L-h),d)}if(Math.random()<dt*14)spark(f.at(rnd(.3,.7),rnd(.2,.8)),TEAL,1);f.gone=Math.max(0,(f.t-L-.1)*1.5);return f.gone<1}
   if(f.st==='hurt'){const a=f.how2||'hurt';f.part(a,Math.min(.999,f.t/f.dur));f.lean=a==='hurt'?Math.sin(Math.min(1,f.t/f.dur)*Math.PI)*.07*f.dir:0;if(f.t<.15)away(4);if(f.t>=f.dur){f.lean=0;f.how2=null;if(f.kind==='heavy'&&f.shield<=0)set('open');else set('run')}return true}
   f.lean=damp(f.lean,0,8,dt);
@@ -336,6 +339,9 @@ function think(f,dt){f.t+=dt;f.age+=dt;f.flash=Math.max(0,f.flash-dt*6);f.sway=d
       u.uFade.value=clamp(q*3,0,1);u.uBlack.value=0;u.uWarp.value=(1-q)**1.6;f.flash=(1-q)*1.2;u.uTint.value.copy(RED)}
     if(f.t>=(f.how==='smoke'?1.45:f.how==='glass'?.55:.8)){u.uFade.value=1;u.uBlack.value=u.uWarp.value=0;f.hot=0;set('run')}return true}
   if(k.bug)return spiderThink(f,dt,d,ux,uz,calm,set,away);
+  if(f.st==='drop'&&k.ultra&&!f.landed){      // head first down a red thread, then she turns over and lands on her blades
+    f.y-=dt*(f.y>3?6.5:9);if(f.y>2.3){f.show('hang',0);thread(f)}else{f.show('call',0);f.stab=.9}if(f.y<=0){f.y=0;f.landed=true;f.t=0;if(f.line){scene.remove(f.line);f.line=null}spark(v3(f.x,.1,f.z),RED,14);boomRing(v3(f.x,.08,f.z),7,.5,RED);shake=Math.max(shake,.9);snd.land();snd.boom()}return true}
+  if(f.st==='drop'&&k.ultra){f.show('call',0);if(f.t>.8)set('run');return true}
   if(f.st==='drop'){const A=k.widow?['back',10,12]:f.kind==='blade'?['leap',9,1]:['idle',0,0];if(!f.landed){f.vd=(f.vd||0)+dt*26;f.y-=f.vd*dt;f.show(A[0],A[1]);if(f.y<=0){f.y=0;f.landed=true;f.t=0;spark(v3(f.x,.1,f.z),RED,10);boomRing(v3(f.x,.08,f.z),k.boss?6:2.4,.4,RED);shake=Math.max(shake,k.boss?.8:.2);snd.land()}}
     else if(k.widow){f.show('back',12+f.t*9);if(f.t>1)set('run')}else if(f.kind==='blade'){if(f.once('drop',18))set('run')}else set('run');return true}
   if(calm&&!k.rotor&&!f.k.fixed){f.hot=0;if(f.shield<=0&&f.kind==='heavy')f.loop('open',8,dt);else if(d>9)go(k.speed*.8);else{const t=f.A.a.taunt?'taunt':f.A.a.signal?'signal':'pound',c=(f.age+f.seed)%7,n=f.n(t);if(c<n/8){f.lp=null;f.show(t,c*8)}else wait()}return true}
@@ -375,22 +381,24 @@ function think(f,dt){f.t+=dt;f.age+=dt;f.flash=Math.max(0,f.flash-dt*6);f.sway=d
       if(f.st==='fly'&&(f.cool-=dt)<-1.5){set('dip');snd.warn();f.n1=0}if(f.st==='dip'&&f.t>.8+f.n1*.3){f.n1++;missile(f,clamp(P.x+rnd(-2.6,2.6)*(f.n1>1),-5,5),P.z+rnd(-.8,.4));if(f.n1>=(gs?6:4)){f.cool=gs?2.2:2.8;set('fly')}}}}
   else if(k.widow){const dk=f.kind==='dark',low=f.hp<k.hp*.5;if(f.hk){f.sway=Math.sin(f.t*40)*.03;f.part('hurt',Math.min(.999,1-f.hkT/2.5));f.hot=0;if(f.st!=='run')set('run');return true}
     if(low&&!f.raged){f.raged=true;set('rage');snd.charge();say(dk?'The Dark Red Widow is enraged':'Red Widow is enraged',1.8)}
-    if(f.st==='run'){const want=11;if(d>want+3)go(k.speed);else{if(d<want-4)away(4);if(Math.abs(f.x)>4)f.dir=-Math.sign(f.x);f.x+=f.dir*dt*(dk?3:2.3);f.loop('whip',8,dt);if((f.cool-=dt)<0){f.mv=pickOf(dk?['blast','rush','stab','stab','vanish','call','snare']:['blast','blast','rush','call','snare',...(f.taunted?[]:['taunt'])],f.was);f.was=f.mv;set('wind');snd.warn()}}}
+    if(f.st==='run'){const want=11;if(d>want+3)go(k.speed);else{if(d<want-4)away(4);if(Math.abs(f.x)>4)f.dir=-Math.sign(f.x);f.x+=f.dir*dt*(dk?3:2.3);f.loop('whip',8,dt);if((f.cool-=dt)<0){f.mv=pickOf(dk?['blast','rush','stab','stab','vanish','call','snare',...(k.ultra?['hang','hang']:[])]:['blast','blast','rush','call','snare',...(f.taunted?[]:['taunt'])],f.was);f.was=f.mv;set('wind');snd.warn()}}}
     else if(f.st==='rage'){f.part('rage',Math.min(.999,f.t/1.7));f.hot=f.t>.9?.35:.15;if(f.t>.95&&!f.did){f.did=true;boomRing(v3(f.x,.1,f.z),9,.7,RED);shake=Math.max(shake,.6);snd.boom()}if(f.t>1.7){f.hot=0;f.cool=.4;set('run')}}
     else if(f.st==='wind'){if(f.mv==='taunt'){f.taunted=true;f.show('taunt',f.t*9);if(f.t*9>=f.n('taunt')){f.cool=.3;set('run')}return true}
-      const W={blast:.95,snare:.9,call:1.1,rush:.4,stab:.55,vanish:.45}[f.mv]*(dk?.8:1),q=Math.min(1,f.t/W);f.part('wind'+({stab:'call',vanish:'snare'}[f.mv]||f.mv),Math.min(.999,q));f.hot=q*.4;if(f.mv==='stab')f.stab=q;
+      const W={blast:.95,snare:.9,call:1.1,rush:.4,stab:.55,vanish:.45,hang:.5}[f.mv]*(dk?.8:1),q=Math.min(1,f.t/W);f.part('wind'+({stab:'call',vanish:'snare',hang:'call'}[f.mv]||f.mv),Math.min(.999,q));f.hot=q*.4;if(f.mv==='stab')f.stab=q;
       if(q>=1){f.hot=0;f.cool=rnd(.8,1.8)*(low?.6:1);
-        if(f.mv==='blast'){const o=dk?[-3.2,-1.6,0,1.6,3.2]:[-1.7,0,1.7];later(.12,()=>{if(!f.alive)return;o.forEach((o,i)=>bolt(f.px(i%2?797:542,226),dk?17:15,13,{off:o,s:1.25,wide:.6}))});set('cast')}
-        else if(f.mv==='snare'){later(.16,()=>{if(f.alive)bolt(f.px(664,240),12,6,{s:2,wide:.9,slow:true,c:'#ff8a80'})});set('cast')}
+        if(f.mv==='blast'){const o=dk?[-3.2,-1.6,0,1.6,3.2]:[-1.7,0,1.7];later(.12,()=>{if(!f.alive)return;o.forEach((o,i)=>bolt(k.ultra?f.at(i%2?.85:.15,.28):f.px(i%2?797:542,226),dk?17:15,13,{off:o,s:1.25,wide:.6}))});set('cast')}
+        else if(f.mv==='snare'){later(.16,()=>{if(f.alive)bolt(k.ultra?f.at(.5,.28):f.px(664,240),12,6,{s:2,wide:.9,slow:true,c:'#ff8a80'})});set('cast')}
         else if(f.mv==='call'){f.cool=3;if(foes.filter(o=>o.alive).length<4){spawn('blade',null,null,2);spawn(dk?'heavy':'blade',null,null,1);say(dk?'The dark swarm answers her':'Red Widow calls the swarm',1.6)}set('cast')}
         else if(f.mv==='stab'){for(let i=0;i<(low?4:3);i++)later(i*.42,()=>{if(!f.alive)return;const x=P.x,z=P.z,m=new T.Mesh(ringG,ringM(RED,.9));m.rotation.x=-PI/2;m.position.set(x,.06,z);m.scale.setScalar(1.45);scene.add(m);bit(m,.75,{keep:true});later(.72,()=>{f.stab=1;snd.boom();shake=Math.max(shake,.5);fx.blast(v3(x,.5,z),1.3,{color:new T.Color('#ff1a10'),life:.6});zapRed(f.at(.5,.1),v3(x,0,z));if(Math.hypot(P.x-x,P.z-z)<1.5)hurt(18,null,{heavy:true})})});f.cool+=1.4;f.mv='call';set('cast')}
         else if(f.mv==='vanish'){const a=ahead();hourglass(f.x,f.z,2.2);for(let i=0;i<5;i++)fx.blast(f.at(rnd(.2,.8),rnd(.1,.9)),1.3,{cold:true,color:new T.Color('#ff1a10'),life:1.3});f.x=clamp(P.x-a.x*8,-4,4);f.z=clamp(P.z-a.z*8,-190,mode==='free'?60:-146);hourglass(f.x,f.z,2.2);f.cool=.5;f.was='vanish';f.how='smoke';f.u.uFade.value=0;snd.smoke();set('arrive')}
+        else if(f.mv==='hang'){f.n1=0;f.hx=f.x;snd.lift();boomRing(v3(f.x,.08,f.z),4,.4,RED);set('hang')}
         else set('rush')}}
+    else if(f.st==='hang'){hanging(f,dt,d,low,set)}
     else if(f.st==='cast'){if(f.once(f.mv,18))set('run')}
     else if(f.st==='rush'){if(d>2.6)go(dk?18:15,'rush');else{set('hit');f.n1=0}if(f.t>2.5)set('run')}
     else if(f.st==='hit'){if(f.n1===0&&f.t===0)f.stab=.8;const H=[.1,.5,1.05];f.show('combo',f.t<.42?f.t*15:f.t<.85?6+(f.t-.42)*16:f.t<1.45?15+(f.t-.85)*15:24+(f.t-1.45)*20);if(d>2.9)away(-5);      // two punches, then the kick
       if(f.n1<3&&f.t>H[f.n1]){f.n1++;f.stab=.8;snd.swing();if(d<3.6)hurt(dk?15:11,f)}if(f.t>1.8){f.hot=0;f.cool=1;set('back')}}
-    else{if(f.t>.16&&f.t<.7&&d<14)away(17);f.show('back',f.t<.75?f.t*17:12+(f.t-.75)*16);if(f.t>1.3)set('run')}}      // springs away with a backflip
+    else{if(f.t>.16&&f.t<.7&&d<14)away(17);f.show('back',f.t<.75?f.t*17:12+(f.t-.75)*16);if(k.ultra)f.y=Math.sin(Math.min(1,f.t/.8)*PI)*2;if(f.t>1.3)set('run')}}      // springs away with a backflip
   else if(f.kind==='nexus'){f.kickT+=dt;f.jam=Math.max(0,(f.jam||0)-dt);f.hot=.25+.25*Math.sin(f.age*3);if(!f.up&&(f.open-=dt)<=0){shieldUp(f);const t=props.setTerm('n'+f.ph,'on');t.p=.45;say('The shield closed again. Hack the terminal once more',2.6)}
     if(!calm&&!f.hk&&!f.jam&&(f.cool-=dt)<0&&f.age>1.5){const c=foes.filter(o=>o.alive).length;f.cool=f.up?4.2-f.ph*.5:1.7-f.ph*.2;if(c<(f.up?4:7)){f.wake();f.kickT=0;const q=Math.random(),gs=foes.filter(o=>o.alive&&o.kind==='gunner').length,kd=q<.62||gs>1&&q<.9?'blade':q<.9||f.ph<1?'gunner':'heavy',i=kd==='heavy'?1:kd==='blade'?0:f.pf[0]>f.pf[1]?1:0,p=f.release(i);later(.75,()=>{if(f.alive)spawn(kd,p.x,p.z,0,'smoke')})}}}
   return true}
@@ -415,6 +423,12 @@ function spiderThink(f,dt,d,ux,uz,calm,set,away){const k=f.k,big=k.big,web=props
   else if(f.st==='pounce'){const L=big?.75:.56,q=Math.min(1,f.t/L);f.x=mix(f.lx,f.gx,q);f.z=mix(f.lz,f.gz,q);f.y=Math.sin(q*PI)*(big?2:1.3)+q*.25;f.loop('belly',20,dt);f.hot=.5*q;if(q>=1){f.y=0;f.hot=0;snd.land();if(big){shake=Math.max(shake,.5);boomRing(v3(f.x,.1,f.z),4,.4,RED)}if(Math.hypot(P.x-f.x,P.z-f.z)<(big?2.5:1.6)&&P.y<1)if(hurt(big?20:9,f,{heavy:big}))P.slow=Math.max(P.slow,big?1.4:.6);f.cool=rnd(1.3,2.6);if(f.st==='pounce')set('back')}}
   else if(f.st==='back'){side(-sp*1.1,f.dir*sp*.6);if(f.t>.6)set('run')}
   else set('run');return true}
+// her ultimate form climbs the red thread, hangs head down over the road, throws red binary and lets widows fall, then drops on her blades
+function hanging(f,dt,d,low,set){const t=f.t,end=low?4.6:3.7;if(t<.7){const q=t/.7;f.y=3.3*q*q*(3-2*q);f.show('hang',2);f.hot=q}
+  else if(t<end){f.y=3.3+Math.sin(t*2.1)*.35;f.x=damp(f.x,clamp(f.hx+Math.sin((t-.7)*1.7)*3.4,-4.4,4.4),4,dt);f.lean=Math.cos((t-.7)*1.7)*-.05;f.show('hang',Math.floor(t/.8)%2);f.hot=.25+.25*Math.sin(t*12);
+    if(t>1&&t-1>f.n1*(low?.42:.55)){f.n1++;f.stab=.55;const s=low?1.9:1.5;for(const o of f.n1%2?[-s,0,s]:[-s*.5,s*.5])bolt(f.at(.5+o*.12,.55),15,11,{off:o,s:1.1,wide:.55});if(f.n1===3&&foes.filter(o=>o.alive).length<5)for(const q of[-1.6,1.6]){const o=spawn('spider',clamp(f.x+q,-4,4),f.z+1,2);if(o)o.y=6}}}
+  else{f.show('call',0);f.stab=1;f.vd=(f.vd||2)+dt*30;f.y-=f.vd*dt;if(!f.aim){f.aim=true;snd.warn()}f.x+=(P.x-f.x)/Math.max(d,1)*dt*5;f.z+=(P.z-f.z)/Math.max(d,1)*dt*5;if(f.y<=0){f.y=0;f.vd=0;f.aim=false;f.lean=0;f.hot=0;snd.boom();shake=Math.max(shake,.9);boomRing(v3(f.x,.1,f.z),5,.5,RED);spark(v3(f.x,.2,f.z),RED,16);near(f,3,.1);if(Math.hypot(P.x-f.x,P.z-f.z)<3.4&&P.y<.5)hurt(20,f,{heavy:true});f.cool=1.4;set('run')}}
+  if(f.st==='hang'&&t<end)thread(f)}
 const zapRed=(a,b)=>{const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:'#ff3a30',transparent:true,opacity:.9,fog:false,blending:T.AdditiveBlending,depthWrite:false}));m.position.copy(a).add(b).multiplyScalar(.5);m.lookAt(b);m.scale.set(.09,.09,a.distanceTo(b));scene.add(m);bit(m,.22)};
 // ---------- waves ----------
 // only the enemies of this stage and the next stay on the graphics card
@@ -480,7 +494,7 @@ function update(dt){time+=dt;artNow();const ready=mode==='waves'||mode==='free'|
   const wantBlock=keys.KeyF||keys.block;if(P.auto>0){P.auto-=dt;if(P.auto<=0)P.hold=false}
   if(ready&&!P.lap&&wantBlock&&!quiet()&&!P.hold&&!busy()&&P.gun==='pistol'){if(start('block',true)){P.hold=true;P.blockT=0}}if(!wantBlock&&!(P.auto>0))P.hold=false;P.blockT+=dt;
   if(P.act){P.at+=dt*(P.act==='reload'?1+.22*kit.up.mag:1);const[a,i,end]=Talon.frameOf(P.act,P.at);onFrame(P.act,a,i);if(end){if(P.act==='block'){if(!P.hold){P.act=null;start('shove',true)}}else if(P.act!=='link'&&P.act!=='lift')done(P.act)}}
-  runTimers(dt);director(dt);props.update(time,dt);foes=foes.filter(f=>{const keep=think(f,P.pw.slow>0&&!f.k.fixed?dt*.4:dt);if(!keep)f.free(scene);return keep});moveShots(dt);moveBits(dt);powers.update(dt);
+  runTimers(dt);director(dt);props.update(time,dt);foes=foes.filter(f=>{const keep=think(f,P.pw.slow>0&&!f.k.fixed?dt*.4:dt);if(!keep){if(f.line)scene.remove(f.line);f.free(scene)}return keep});moveShots(dt);moveBits(dt);powers.update(dt);
   fp=damp(fp,wantFP()?1:0,13,dt);
   // camera: looks where the pointer is, a little
   const yaw=P.yaw-mouse.x*.3,pitch=P.pitch+mouse.y*.17,sh=shake*shake;shake=Math.max(0,shake-dt*2.2);const b=P.moving*(1-P.duck*.6)*(P.y>.05&&P.vy?0:1),bobY=Math.sin(P.bob*2)*.035*b*(P.running?1.7:1),bobX=Math.cos(P.bob)*.03*b,sx=bobX+(1-fp)*.6,sb=(1-fp)*.9,cy=Math.cos(P.yaw),sy=Math.sin(P.yaw);
@@ -615,6 +629,7 @@ $('#panelBtn').onclick=()=>panel($('#panel').hidden);
 $('#moves').innerHTML=[['shot','Shot'],['kick','Heavy shot'],['pow','Switch power shots'],['push','Kinetic blast'],['shock','Pulse wave'],['bolt','Hex bolt'],['lift','Levitate, throw'],['jump','Jump'],['crawl','Crawl'],['turn','Turn around'],['reload','Reload'],['hack','Wrist hack'],['nade','Grenade'],['block','Block, shove'],['punch','Punch'],['pistol','Draw pistol'],['pickup','Pick up pistol'],['duck','Duck'],['left','Step left'],['right','Step right']].map(([a,t])=>`<button data-a="${a}">${t}</button>`).join('');
 $('#moves').onclick=e=>{const a=e.target.dataset.a;if(a)play(a)};$('#spawns').onclick=e=>{const k=e.target.dataset.e;if(k&&foes.filter(f=>!f.k.fixed).length<14){if(k==='node'){addNode(clamp(P.x,-3,3),P.z-9,opt.tier);return}if(KINDS[k].boss&&foes.some(f=>f.kind===k))return;spawn(k)}};
 $('#clear').onclick=()=>{queue=mode==='waves'?queue:[];for(const f of foes)if(f.alive){if(f.up)f.up=false;kill(f)}};
+$('#oldDark').onchange=e=>{darkLook(e.target.checked);if(artFor!==-1)artFor=-2;const f=foes.find(f=>f.kind==='dark'&&f.alive);if(f&&mode==='free'){foes.splice(foes.indexOf(f),1);if(f.line)scene.remove(f.line);f.free(scene);spawn('dark')}};
 for(const k of['god','calm','inf','lock'])$('#'+k).onchange=e=>opt[k]=e.target.checked;$('#snd').onchange=e=>mute(e.target.checked);$('#speed').oninput=e=>{speed=e.target.value/50;try{localStorage.setItem('bridgeSpeed',e.target.value)}catch{}};try{const v=localStorage.getItem('bridgeSpeed');if(v){$('#speed').value=v;speed=v/50}}catch{}
 $('#ranges').innerHTML=RANGES.map(i=>`<button data-r="${i}">${bridge.TYPES[STAGES[i].type].name}</button>`).join('');const seg=(id,v)=>document.querySelectorAll(id+' button').forEach((b,i)=>{b.classList.toggle('on',i===v);b.setAttribute('aria-pressed',i===v)});
 $('#ranges').onclick=e=>{const r=e.target.dataset.r;if(r===undefined)return;range=+r;if(mode==='free')fadeTo=()=>{for(const f of foes)f.free(scene);foes=[];place(range)};seg('#ranges',RANGES.indexOf(range))};seg('#ranges',0);
