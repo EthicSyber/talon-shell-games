@@ -1,0 +1,26 @@
+{
+ "about": "Bridge shooter: The helicopter.",
+ "game": "bridge-shooter",
+ "name": "heli",
+ "box": [157, 13, 1204, 630],
+ "clips": {
+  "16": "4bb28361d0a5021fcf0b05ca4f543f83",
+  "17": "b01e0257c991bab5224520aef028cbba",
+  "20": "e38818fe72817a1d8f89e79d5d2ecbca",
+  "23": "f23bfd0673c5fb559c88f33313bf1d30",
+  "24": "629c6e86291d8a6e98ee74d7a6be1e6d",
+  "26": "d4ff0066b3cda13afad2a69c996b8c8e",
+  "27": "caa49be1c99ede62bd1e8c15044ab3ec"
+ },
+ "defaults": {"cutout": "solid", "scale": 0.38, "cutoff": 0, "fade": {"top": 18, "bottom": 0, "sides": 0}, "smoke": true},
+ "moves": {
+  "idle": {"frames": "17:60-104/4"},
+  "light": {"frames": "23:60-280/20", "fade": {"top": 18, "bottom": 90, "sides": 0}},
+  "bankL": {"frames": "20:84-120/4"},
+  "bankR": {"frames": "20:160-204/4"},
+  "rocket": {"frames": "26:100,112,122,130,134-143/3,147,152,160,172"},
+  "smoke": {"frames": "27:180-225/5"},
+  "fire": {"frames": "16:262-307/5"},
+  "die": {"frames": "24:40,54-102/12,112-182/10,190-246/8,256,266-290/12"}
+ }
+}

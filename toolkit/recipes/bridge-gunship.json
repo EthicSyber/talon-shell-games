@@ -1,0 +1,28 @@
+{
+ "about": "Bridge shooter: The gunship, from the same pack as the helicopter.",
+ "game": "bridge-shooter",
+ "name": "gunship",
+ "box": [138, 13, 1178, 630],
+ "clips": {
+  "00": "378613341c3539230d34eac6ebf07103",
+  "01": "885b8e8e0a5368ac7162eb84aa26dee8",
+  "07": "9bc496e83cc05e9e7e9ae0d893439c14",
+  "08": "6a0b03e3382474dafe05d9a02338d35c",
+  "09": "8ca3dc460af7007a5980095ddfcb9f42",
+  "11": "c88c72af53b911f803ad08a096015491",
+  "13": "77cb1d74cd33d52d48b2a9d2db55a248",
+  "14": "6e15fdbc68e81fc7bbc3cba4a141afb5"
+ },
+ "defaults": {"cutout": "solid", "scale": 0.38, "cutoff": 0, "fade": {"top": 18, "bottom": 0, "sides": 0}, "smoke": true},
+ "moves": {
+  "idle": {"frames": "01:60-104/4"},
+  "light": {"frames": "11:40-282/22", "fade": {"top": 18, "bottom": 90, "sides": 0}},
+  "bankL": {"frames": "07:60-132/8"},
+  "bankR": {"frames": "07:186-218/4"},
+  "rocket": {"frames": "13:100,112,122,130,134-143/3,147,152,160,172"},
+  "gun": {"frames": "09:132-168/4"},
+  "smoke": {"frames": "14:180-225/5"},
+  "fire": {"frames": "00:200-245/5"},
+  "hack": {"frames": "08:40-88/6,100-154/6"}
+ }
+}
