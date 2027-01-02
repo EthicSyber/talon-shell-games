@@ -2,6 +2,7 @@
 import * as T from './three.module.min.js';
 import {glow,webTex} from './bridge.js';
 import * as fx from './fx.js';
+import {portal} from './powers.js';
 import {NTERM} from './stages.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),rnd=(a,b)=>a+Math.random()*(b-a);
 const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');f(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.g=g;return t};
@@ -58,7 +59,7 @@ export function layout(L){if(S){W.remove(S);S.traverse(o=>{if(!o.isSprite)o.geom
   if(L.type==='gate')NTERM.forEach((p,i)=>term(...p,'n'+i));
   const core=new T.MeshBasicMaterial({color:'#ff6a58',transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending,fog:false}),sheen=new T.MeshBasicMaterial({map:glow,color:'#ff2e22',transparent:true,opacity:.4,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide});
   if(L.gate){const g=new T.Group();g.position.set(0,0,L.gate);S.add(g);for(const q of[-1,1]){mesh(new T.BoxGeometry(.7,4.2,.8),metal,V(q*6.3,2.1,0),g);mesh(new T.BoxGeometry(.1,3.6,.2),lamp,V(q*5.93,2.1,.1),g,false)}
-    const bars=new T.Group();g.add(bars);for(let j=0;j<7;j++){mesh(new T.BoxGeometry(11.9,.05,.05),core,V(0,.35+j*.58,0),bars,false);mesh(new T.PlaneGeometry(14,.4),sheen,V(0,.35+j*.58,0),bars,false)}gate={L:bars,open:false,k:0,z:L.gate}}}
+    const bars=new T.Group();g.add(bars);for(let j=0;j<7;j++){mesh(new T.BoxGeometry(11.9,.05,.05),core,V(0,.35+j*.58,0),bars,false);mesh(new T.PlaneGeometry(14,.4),sheen,V(0,.35+j*.58,0),bars,false)}let po=null;if(L.end){po=portal();po.position.z=-1.2;g.add(po);const a=halo('#54e6ea',0,11);a.position.set(0,2.8,-1);g.add(a);po.glow=a;const r=new T.Mesh(new T.RingGeometry(1.9,2.3,4,1,Math.PI/4),new T.MeshBasicMaterial({color:'#54e6ea',transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,fog:false}));r.rotation.x=-Math.PI/2;r.position.set(0,.06,-1.2);g.add(r);po.ring=r}gate={L:bars,open:false,k:0,z:L.gate,po}}}
 export function setTerm(id,st){const t=terms.find(t=>t.id===id);if(t&&t.st!==st){t.st=st;if(st!=='done')t.p=0}return t}
 export const inWeb=(x,z)=>webs.some(w=>!w.gone&&Math.abs(x-w.x)<w.hw&&Math.abs(z-w.z)<w.hd);
 // a web spat on the road by a brood mother, or burnt away by anything hot
@@ -78,5 +79,5 @@ export const hitsCover=p=>obs.find(o=>!o.gone&&!o.term&&Math.abs(p.x-o.x)<o.hw&&
 export function update(t,dt){screens(t);for(const o of obs)if(o.fly&&!o.gone){o.fly.y-=12*dt;const p=o.g.position;p.x+=o.fly.x*dt;p.z+=o.fly.z*dt;p.y=Math.max(0,p.y+o.fly.y*dt);o.g.rotation.x+=dt*9}for(const k of terms){const c=k.st==='off'?'#ff3a2c':'#54e6ea',on=k.st==='on',q=on?.65+.35*Math.sin(t*6):.5;k.m.map=scr[k.st];k.b.material.color.set(c);k.b.material.opacity=q;k.b.scale.setScalar(on?.7+q*.4:.5);k.L.material.color.set(c);k.L.material.opacity=on?.22*q:.14;k.bar.scale.x=Math.max(.001,k.st==='done'?1:k.p)}
   for(const w of webs){if(w.gone&&w.k>0){w.k=Math.max(0,w.k-dt*1.1);for(const m of w.mats){m.opacity=m.o*w.k;m.color.setRGB(1,.3+.7*w.k,.2+.8*w.k)}if(w.k<=0)w.g.visible=false}w.l.material.opacity=(.22+.08*Math.sin(t*2+w.x))*w.k}
   for(const l of laps){l.cd=Math.max(0,l.cd-dt);const on=l.cd<=0;l.m.color.setScalar(on?1:.25);l.b.material.opacity=on?.6+.4*Math.sin(t*5):.15;l.gl.material.opacity=on?.3:.05}
-  const g=gate;if(g){g.k=Math.min(1,Math.max(0,g.k+(g.open?1:-1)*dt*1.4));g.L.visible=g.k<1&&(g.k<.05||Math.random()>g.k);g.L.scale.y=1-g.k*.9}
+  const g=gate;if(g){g.k=Math.min(1,Math.max(0,g.k+(g.open?1:-1)*dt*1.4));g.L.visible=g.k<1&&(g.k<.05||Math.random()>g.k);g.L.scale.y=1-g.k*.9;if(g.po){const u=g.po.material.uniforms,k=g.k*g.k;g.po.visible=k>.01;u.t.value=t;u.k.value=k*.9;g.po.scale.set(4.6*(.2+.8*k),5.6*k,1);g.po.glow.material.opacity=k*(.42+.08*Math.sin(t*3));g.po.ring.material.opacity=k*.7}}
   rubble=rubble.filter(r=>{r.t+=dt;r.v.y-=14*dt;r.m.position.addScaledVector(r.v,dt);if(r.m.position.y<.1){r.m.position.y=.1;r.v.set(r.v.x*.5,-r.v.y*.25,r.v.z*.5)}r.m.rotation.x+=r.v.z*dt*2;if(r.t>7){S.remove(r.m);return false}return true})}

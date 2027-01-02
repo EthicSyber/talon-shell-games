@@ -71,8 +71,10 @@ function select(fresh) {
   $('open-all').checked = op.openAll; show('select');
   const at = mode.stages.find(s => isOpen(STAGES.indexOf(s)) && !op.cleared.includes(s.id)) || mode.stages[0]; if (fresh) $(`stage-${at.id}`).focus({ preventScroll: true });
 }
+/** Newer moves that only some stages use, so the others need not load them. */
+const LATER = /^([wx]_(run|jump|coil|land|dive|low|block|back|down|gone)|t_(air|low|upper|grenade|hop|block|down))$/;
 function brief(i) {
-  const s = STAGES[i]; def = s; mode = s.set; stage = null; theme(s); sound.playSong(s.song || s.id); if (s.need) need(Object.keys(ATLAS).filter(n => s.need.includes(n[0]) && (s.id.startsWith('ghost') || !/^[wx]_(jump|coil|land|dive|low|block|back|down|gone)$/.test(n))));
+  const s = STAGES[i]; def = s; mode = s.set; stage = null; theme(s); sound.playSong(s.song || s.id); if (s.need) need(Object.keys(ATLAS).filter(n => s.need.includes(n[0]) && (!LATER.test(n) || s.id.startsWith(/^[wx]/.test(n) ? 'ghost' : 'deck') || s.id === 'deck-widow')));
   const actions = [['Start', () => begin(i, false)]];
   if (op.cleared.includes(s.id) && !s.endless && s.goal > 1 && s.loops !== false) actions.push(['Endless run', () => begin(i, true)]);
   actions.push(['Back', () => select(true)]);

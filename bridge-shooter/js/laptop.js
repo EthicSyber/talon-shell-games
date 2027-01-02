@@ -15,6 +15,6 @@ export function fly(g,W,H,L,t,hot){const b=frame(g,W,H);g.save();g.beginPath();g
   const x=W/2,y=H/2,c=hot?R:C;g.strokeStyle=c;g.lineWidth=2.5;g.beginPath();for(const[a,d]of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(x+a*16,y+d*16);g.lineTo(x+a*46,y+d*46)}g.stroke();for(const[i,j]of[[1,1],[-1,1],[1,-1],[-1,-1]]){g.beginPath();g.moveTo(x+i*130,y+j*60);g.lineTo(x+i*130,y+j*90);g.lineTo(x+i*100,y+j*90);g.stroke()}
   g.globalAlpha=.8;for(let i=-6;i<7;i++){const q=(L.yaw*6%1)*40+i*40;g.fillStyle=C;g.fillRect(x+q-1,b.y+14,2,i%2?8:14)}g.globalAlpha=1;
   text(g,L.name+' is yours',b.x+18,b.y+52,22,D,'left');text(g,`${Math.ceil(L.left)} s`,b.x+b.w-18,b.y+96,34,L.left<4?R:D,'right');
-  text(g,'Click: cannon',b.x+18,b.y+b.h-42,20,'#e9f0f4','left');text(g,L.mis>0?'Right button or Space: missile loading':'Right button or Space: missile',b.x+18,b.y+b.h-18,20,L.mis>0?'#8fb7bd':'#e9f0f4','left');text(g,'E closes the laptop',b.x+b.w-18,b.y+b.h-18,18,'#8fb7bd','right');
+  text(g,'Click: cannon',b.x+18,b.y+b.h-42,20,'#e9f0f4','left');text(g,L.mis>0?'Right button or Space: missile loading':'Right button or Space: missile',b.x+18,b.y+b.h-18,20,L.mis>0?'#8fb7bd':'#e9f0f4','left');text(g,'Q: crash it where you aim',b.x+b.w-18,b.y+b.h-42,20,'#ffd0c8','right');text(g,'E closes the laptop',b.x+b.w-18,b.y+b.h-18,18,'#8fb7bd','right');
   if(L.hurt>0){g.globalAlpha=L.hurt*.5;g.fillStyle='#d3120c';g.fillRect(b.x,b.y,b.w,b.h);g.globalAlpha=1;text(g,'Talon is under attack',x,b.y+b.h*.78,26,'#ffd0c8')}g.restore()}
 export const spiderMark=spider;

@@ -16,7 +16,7 @@ export const ACTS={
   kick:{seq:['kick'],fps:22},
   reload:{seq:['reload'],fps:17},
   hack:{seq:['hack'],fps:15},
-  nade:{seq:['nade','draw'],fps:24},
+  nade:{list:Array(10).fill(['nade',36]),fps:22,palm:'#54e6ea'},      // a quick toss with the open hand
   block:{seq:['block'],fps:34,hold:true},
   shove:{seq:['shove','unblock'],fps:20},
   toFists:{seq:['-draw','-unfist'],fps:34},
@@ -27,19 +27,19 @@ export const ACTS={
   reloadtp:{seq:['reloadtp'],fps:15},
   duck:{seq:['duck'],fps:26,hold:true},
   rise:{seq:['rise'],fps:24},
-  // her open hand: the end of the grenade throw, when the hand is empty and reaching out
-  push:{list:[40,38,36,36,36,36,36,36,37,38,39,40].map(i=>['nade',i]),fps:22,palm:true},
-  shock:{list:[40,38,37,36,36,36,36,36,36,37,38,39,40].map(i=>['nade',i]),fps:18,palm:true},
-  bolt:{list:[39,37,36,36,36,36,36,36,36,37,38,40].map(i=>['nade',i]),fps:20,palm:true},
-  lift:{list:[40,39,38,37,36].map(i=>['nade',i]),fps:22,hold:true,palm:true},
-  toss:{list:[37,36,36,36,36,37,38,39,40].map(i=>['nade',i]),fps:22,palm:true},
+  // her open hand: the end of the grenade throw, when the hand is empty. main.js moves it: pose()
+  push:{list:Array(15).fill(['nade',36]),fps:22,palm:'#3dff8a'},
+  shock:{list:Array(17).fill(['nade',36]),fps:22,palm:'#ff4fd8'},
+  bolt:{list:Array(18).fill(['nade',36]),fps:22,palm:'#5ff2ff'},
+  lift:{list:Array(5).fill(['nade',36]),fps:22,hold:true,palm:'#6ea2ff'},
+  toss:{list:Array(11).fill(['nade',36]),fps:22,palm:'#6ea2ff'},
   // the armpad comes up once and stays up, moving only a little, until she lets go; then it goes down
-  link:{list:[1,3,5,7,8,9,10,11,12,13,14].map(i=>['hack',i]),fps:22,hold:true,stay:[14,15,16,15,14,13,12,13]},
+  link:{list:[1,3,5,7,8,9,10,11,12,13,14].map(i=>['hack',i]),fps:22,hold:true,stay:[14,15,16,15]},
   unlink:{list:[17,18,19,20,21,22,23,24,25].map(i=>['hack',i]),fps:26},
   raise:{seq:['raise'],fps:40},
 };
 export function frameOf(act,t){           // -> [anim, index, finished]
-  const a=ACTS[act];if(a.list){const n=a.list.length,j=Math.floor(t*a.fps);if(j<n)return[...a.list[j],false];if(a.stay)return['hack',a.stay[Math.floor((t-n/a.fps)*5)%a.stay.length],true];return[...a.list[n-1],true]}
+  const a=ACTS[act];if(a.list){const n=a.list.length,j=Math.floor(t*a.fps);if(j<n)return[...a.list[j],false];if(a.stay)return['hack',a.stay[Math.floor((t-n/a.fps)*4)%a.stay.length],true];return[...a.list[n-1],true]}
   let k=Math.floor(t*a.fps)+(a.skip||0);
   for(const s of a.seq){const r=s[0]==='-',n=r?s.slice(1):s,L=len(n);if(k<L)return[n,r?L-1-k:k,false];k-=L}
   const s=a.seq[a.seq.length-1],r=s[0]==='-',n=r?s.slice(1):s;return[n,r?0:len(n)-1,true];
